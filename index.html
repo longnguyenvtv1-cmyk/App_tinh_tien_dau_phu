@@ -81,7 +81,7 @@
     .empty-state { padding: 58px 20px; color: var(--muted); text-align: center; font-size: 17px; line-height: 1.7; }
     .fab {
       position: fixed; z-index: 5; left: 50%; bottom: calc(20px + var(--safe-bottom)); transform: translateX(-50%);
-      width: 96px; height: 84px; display: flex; align-items: center; justify-content: center;
+      width: 150px; height: 84px; display: flex; align-items: center; justify-content: center;
       padding: 0; border: 0; border-radius: 999px; background: var(--blue); color: #FFF;
       box-shadow: 0 8px 20px rgba(37,99,235,.38); font-size: 50px; font-weight: 500; line-height: 1;
     }
@@ -610,7 +610,7 @@
     }
 
     /* ---------------- Chi tiết đợt ---------------- */
-    async function openBatch(name, justCreated = false) {
+async function openBatch(name, justCreated = false) {
       state.loadToken += 1;
       const token = state.loadToken;
       state.batchName = name;
@@ -642,6 +642,14 @@
         state.loaded = true;
         renderRows();
         setStatus('Đã đồng bộ ✓', 'ok');
+
+        // Tự động cuộn xuống hàng cuối cùng và nút "+ Thêm hàng" sau khi bảng vẽ xong
+        requestAnimationFrame(() => {
+          const wrapper = $('#tableWrap');
+          if (wrapper) {
+            wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
+          }
+        });
       } catch (error) {
         if (token !== state.loadToken) return;
         state.loaded = false;
@@ -649,7 +657,6 @@
         showToast(`Không tải được dữ liệu đợt: ${error.message}`, true);
       }
     }
-
     $('#detailStatus').addEventListener('click', () => {
       if (!state.loaded && state.batchName) openBatch(state.batchName, false);
     });
