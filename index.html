@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Tính Tiền Đậu">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#2563EB">
@@ -12,7 +12,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Sổ Tính Tiền Đậu Phụ</title>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -234,7 +234,7 @@
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.error { background: #B91C1C; }
 
-    /* Bản chụp xuất ảnh: vẫn nằm trong DOM và không bị đặt ngoài viewport */
+    /* Bản chụp xuất ảnh */
     .export-sheet {
       position: fixed; left: 0; top: 0; z-index: 59; width: 680px; padding: 30px;
       background: #FFF; color: var(--ink); opacity: 1; pointer-events: none;
@@ -265,7 +265,7 @@
   </style>
 </head>
 <body>
-  <main id="home" class="screen">
+  <div id="home" class="screen">
     <header class="home-header">
       <div>
         <h1>Sổ Tính Tiền Đậu Phụ</h1>
@@ -275,9 +275,9 @@
     </header>
     <section class="batch-list" id="batchList" aria-label="Danh sách các đợt"></section>
     <button type="button" class="fab" id="btnCreate" aria-label="Tạo đợt mới">+</button>
-  </main>
+  </div>
 
-  <main id="detail" class="screen hidden">
+  <div id="detail" class="screen hidden">
     <header class="detail-bar">
       <button type="button" class="back-button" id="btnBack">‹ Trở về</button>
       <div class="detail-heading">
@@ -312,7 +312,7 @@
     <section class="keyboard" id="keyboard" aria-label="Bàn phím số tùy chỉnh">
       <div class="keyboard-grid" id="keyboardGrid"></div>
     </section>
-  </main>
+  </div>
 
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
   <div class="busy-overlay" id="busyOverlay" aria-live="polite">
@@ -327,14 +327,16 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbxbROsUsk-dCwbLp07K54ys5wO6F8DIBK4_RyYSxAurLMVcRYVF1pvUZ3kR-S_2G8GmBg/exec';
     const UNITS = ['đậu rán', 'đậu trắng', 'nước'];
     const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
     const state = {
-      batches: [], batchName: '', rows: [], loaded: false,
-      active: null, buffer: '', original: '', fresh: false,
+      batches: [], templateName: '', batchName: '', rows: [], loaded: false,
+      active: null, buffer: '', fresh: false,
       dirty: false, revision: 0, saving: false, saveQueued: false,
       manualQueued: false, loadToken: 0, detailOpen: false
     };
+
+    const isTemplate = name => Boolean(state.templateName) &&
+      String(name).toLocaleLowerCase('vi') === state.templateName.toLocaleLowerCase('vi');
 
     const pad2 = value => String(value).padStart(2, '0');
     const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -347,27 +349,26 @@
       let normalized = String(value ?? '').trim().replace(/\s/g, '');
       if (!normalized) return 0;
       if (normalized.includes(',') && normalized.includes('.')) {
-        // Dạng Việt Nam: 1.234,5 -> 1234.5
         normalized = normalized.replace(/\./g, '').replace(',', '.');
       } else if (normalized.includes(',')) {
         normalized = normalized.replace(',', '.');
       } else if ((normalized.match(/\./g) || []).length > 1) {
-        // Nhiều dấu chấm thường là dấu phân tách hàng nghìn.
         normalized = normalized.replace(/\./g, '');
       }
       const number = Number(normalized);
       return Number.isFinite(number) ? number : 0;
     }
 
+    const numberFormats = {};
     function formatNumber(value, maxDecimals = 3) {
       const number = Number.isFinite(Number(value)) ? Number(value) : 0;
-      return new Intl.NumberFormat('vi-VN', {
-        maximumFractionDigits: maxDecimals,
-        minimumFractionDigits: 0
-      }).format(number);
+      if (!numberFormats[maxDecimals]) {
+        numberFormats[maxDecimals] = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: maxDecimals });
+      }
+      return numberFormats[maxDecimals].format(number);
     }
 
-    // Chuỗi trong bàn phím dùng dấu phẩy thập phân; dấu chấm phân tách nghìn chỉ để hiển thị.
+    // Bàn phím dùng dấu phẩy thập phân; dấu chấm phân tách nghìn chỉ để hiển thị.
     function formatEditingBuffer(value) {
       const text = String(value ?? '');
       const parts = text.split(',');
@@ -472,10 +473,9 @@
     }
 
     /* ---------------- API Google Apps Script ----------------
-       Hợp đồng hiện được giữ theo file người dùng gửi:
-       getBatches -> { success, batches: ["Tên đợt"] }
+       getBatches -> { success, batches: [...], template }
        getBatchData -> { success, rows: [{date, quantity, unit, price}] }
-       saveBatch/deleteBatch nhận batchName; saveBatch nhận thêm rows.
+       saveBatch/deleteBatch -> { success, batches }
     */
     async function callApi(payload) {
       const readAction = payload.action === 'getBatches' || payload.action === 'getBatchData';
@@ -487,7 +487,7 @@
           method: 'GET', cache: 'no-store', redirect: 'follow', mode: 'cors'
         });
       } else {
-        // text/plain giúp tránh preflight OPTIONS trong phần lớn cấu hình Apps Script.
+        // text/plain giúp tránh preflight OPTIONS
         response = await fetch(API_URL, {
           method: 'POST', cache: 'no-store', redirect: 'follow', mode: 'cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -503,19 +503,8 @@
           : `Máy chủ phản hồi HTTP ${response.status}.`);
       }
       if (!response.ok) throw new Error(`Máy chủ phản hồi HTTP ${response.status}.`);
-      if (result?.success === false || result?.ok === false || result?.error) {
-        throw new Error(result.error || result.message || 'Apps Script báo thao tác thất bại.');
-      }
+      if (result?.success === false) throw new Error(result.error || 'Apps Script báo thao tác thất bại.');
       return result;
-    }
-
-    function unwrapData(result) {
-      return result?.data && typeof result.data === 'object' ? result.data : result;
-    }
-
-    function getBatchName(item) {
-      if (typeof item === 'string') return item;
-      return String(item?.batchName ?? item?.name ?? item?.title ?? '');
     }
 
     function normalizeRows(rawRows) {
@@ -529,28 +518,24 @@
     }
 
     /* ---------------- Danh sách đợt ---------------- */
-async function loadBatches() {
+    let batchesToken = 0;
+    async function loadBatches() {
+      const token = ++batchesToken;
       $('#homeSub').textContent = 'Đang tải danh sách…';
       $('#btnRefresh').disabled = true;
       try {
-        const result = unwrapData(await callApi({ action: 'getBatches' }));
-        const batchValues = Array.isArray(result?.batches) ? result.batches
-          : Array.isArray(result?.data) ? result.data
-          : Array.isArray(result) ? result : [];
-
-        const names = batchValues.map(getBatchName).filter(Boolean);
-        const templateBatches = names.filter(name => name.trim().toLocaleLowerCase('vi') === 'mẫu');
-        const normalBatches = names.filter(name => name.trim().toLocaleLowerCase('vi') !== 'mẫu');
-
-        // Giữ nguyên thứ tự từ Google Sheets (đợt mới nhất ở đầu) và đặt "Mẫu" ở cuối danh sách
-        state.batches = [...normalBatches, ...templateBatches];
+        const result = await callApi({ action: 'getBatches' });
+        if (token !== batchesToken) return;
+        state.batches = result.batches || [];
+        state.templateName = result.template || '';
         renderBatchList();
       } catch (error) {
+        if (token !== batchesToken) return;
         renderBatchList();
         $('#homeSub').textContent = 'Chưa tải được dữ liệu';
         showToast(`Không tải được danh sách: ${error.message}`, true);
       } finally {
-        $('#btnRefresh').disabled = false;
+        if (token === batchesToken) $('#btnRefresh').disabled = false;
       }
     }
 
@@ -563,16 +548,22 @@ async function loadBatches() {
         return;
       }
       state.batches.forEach(name => {
+        const template = isTemplate(name);
         const card = document.createElement('article');
         card.className = 'batch-card';
         const open = document.createElement('button');
         open.type = 'button'; open.className = 'batch-open'; open.textContent = name;
-        open.addEventListener('click', () => openBatch(name));
-        const remove = document.createElement('button');
-        remove.type = 'button'; remove.className = 'batch-delete'; remove.textContent = '🗑';
-        remove.setAttribute('aria-label', `Xóa ${name}`);
-        remove.addEventListener('click', () => deleteBatch(name));
-        card.append(open, remove);
+        open.addEventListener('click', () => template
+          ? showToast('Đây là trang mẫu, chỉ chỉnh trực tiếp trong Google Sheets.')
+          : openBatch(name));
+        card.append(open);
+        if (!template) {
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'batch-delete'; remove.textContent = '🗑';
+          remove.setAttribute('aria-label', `Xóa ${name}`);
+          remove.addEventListener('click', () => deleteBatch(name));
+          card.append(remove);
+        }
         list.appendChild(card);
       });
     }
@@ -582,16 +573,18 @@ async function loadBatches() {
         title: 'Tạo đợt mới', message: 'Nhập tên gợi nhớ, ví dụ: Đợt 1 - Tháng 11', inputValue: '', confirmText: 'Tạo'
       });
       if (input === null) return;
-      const name = String(input ?? '');
-      if (!name.trim()) return showToast('Bạn chưa nhập tên đợt.', true);
+      const name = String(input ?? '').trim();
+      if (!name) return showToast('Bạn chưa nhập tên đợt.', true);
+      if (name.length > 100 || /[\[\]*?:\/\\]/.test(name)) {
+        return showToast('Tên tối đa 100 ký tự và không chứa [ ] * ? : / \\', true);
+      }
       if (state.batches.some(existing => existing.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi'))) {
         return showToast('Tên đợt này đã tồn tại.', true);
       }
       setBusy('Đang tạo đợt…');
       try {
-        await callApi({ action: 'saveBatch', batchName: name, rows: [] });
-        state.batches.unshift(name);
-        renderBatchList();
+        const result = await callApi({ action: 'saveBatch', batchName: name, rows: [] });
+        state.batches = result.batches || state.batches;
         await openBatch(name, true);
       } catch (error) {
         showToast(`Không tạo được đợt: ${error.message}`, true);
@@ -606,23 +599,46 @@ async function loadBatches() {
       if (!confirmed) return;
       setBusy('Đang xóa đợt…');
       try {
-        await callApi({ action: 'deleteBatch', batchName: name });
-        state.batches = state.batches.filter(item => item !== name);
+        const result = await callApi({ action: 'deleteBatch', batchName: name });
+        state.batches = result.batches || state.batches.filter(item => item !== name);
+        clearDraft(name);
         renderBatchList();
         showToast('Đã xóa đợt.');
       } catch (error) { showToast(`Không xóa được đợt: ${error.message}`, true); }
       finally { setBusy(); }
     }
 
+    /* ---------------- Bản nháp trên máy ---------------- */
+    const draftKey = name => 'draft:' + name;
+    function saveDraft() {
+      try { localStorage.setItem(draftKey(state.batchName), JSON.stringify({ rows: state.rows })); } catch (_) {}
+    }
+    function clearDraft(name) {
+      try { localStorage.removeItem(draftKey(name)); } catch (_) {}
+    }
+    async function restoreDraft(name, token) {
+      let draft = null;
+      try { draft = JSON.parse(localStorage.getItem(draftKey(name)) || 'null'); } catch (_) {}
+      if (!draft || !Array.isArray(draft.rows)) return;
+      const yes = await openDialog({
+        title: 'Có bản chưa lưu',
+        message: 'Lần trước đợt này chưa kịp lưu lên Google Sheets. Khôi phục bản đó?',
+        confirmText: 'Khôi phục'
+      });
+      if (token !== state.loadToken) return;
+      if (!yes) { clearDraft(name); return; }
+      state.rows = normalizeRows(draft.rows);
+      renderRows(); markDirty(); saveBatchData();
+    }
+
     /* ---------------- Chi tiết đợt ---------------- */
-async function openBatch(name, justCreated = false) {
+    async function openBatch(name, justCreated = false) {
       state.loadToken += 1;
       const token = state.loadToken;
       state.batchName = name;
       state.rows = [];
       state.active = null;
       state.buffer = '';
-      state.original = '';
       state.fresh = false;
       state.loaded = Boolean(justCreated);
       state.dirty = false;
@@ -638,23 +654,17 @@ async function openBatch(name, justCreated = false) {
       }
       setStatus('Đang tải dữ liệu…', 'busy');
       try {
-        const result = unwrapData(await callApi({ action: 'getBatchData', batchName: name }));
+        const result = await callApi({ action: 'getBatchData', batchName: name });
         if (token !== state.loadToken || state.batchName !== name) return;
-        const rows = Array.isArray(result?.rows) ? result.rows
-          : Array.isArray(result?.data) ? result.data
-          : Array.isArray(result) ? result : [];
-        state.rows = normalizeRows(rows);
+        state.rows = normalizeRows(result.rows);
         state.loaded = true;
         renderRows();
         setStatus('Đã đồng bộ ✓', 'ok');
-
-        // Tự động cuộn xuống hàng cuối cùng và nút "+ Thêm hàng" sau khi bảng vẽ xong
         requestAnimationFrame(() => {
           const wrapper = $('#tableWrap');
-          if (wrapper) {
-            wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
-          }
+          if (wrapper) wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
         });
+        await restoreDraft(name, token);
       } catch (error) {
         if (token !== state.loadToken) return;
         state.loaded = false;
@@ -708,7 +718,7 @@ async function openBatch(name, justCreated = false) {
     function calculateTotals() {
       let quantity = 0;
       let money = 0;
-      state.rows.forEach(row => { quantity += row.qty; money += row.qty * row.price; });
+      state.rows.forEach(row => { quantity += row.qty; money += Math.round(row.qty * row.price); });
       return { quantity, money };
     }
 
@@ -723,6 +733,7 @@ async function openBatch(name, justCreated = false) {
       state.dirty = true;
       state.revision += 1;
       setStatus('Có thay đổi chưa lưu', 'busy');
+      saveDraft();
     }
 
     /* ---------------- Bàn phím ảo ---------------- */
@@ -747,14 +758,13 @@ async function openBatch(name, justCreated = false) {
       });
     }
 
-   let keyboardScrollTimer = null;
-function openKeyboard() {
-  $('#keyboard').classList.add('open');
-  $('#detail').classList.add('keyboard-open');
-  clearTimeout(keyboardScrollTimer);
-  requestAnimationFrame(() => scrollActiveIntoView(true));
-  keyboardScrollTimer = setTimeout(() => scrollActiveIntoView(true), 220);
-}
+    let keyboardScrollTimer = null;
+    function openKeyboard() {
+      $('#keyboard').classList.add('open');
+      $('#detail').classList.add('keyboard-open');
+      clearTimeout(keyboardScrollTimer);
+      keyboardScrollTimer = setTimeout(() => scrollActiveIntoView(true), 220);
+    }
 
     function closeKeyboard() {
       $('#keyboard').classList.remove('open');
@@ -802,15 +812,10 @@ function openKeyboard() {
         return;
       }
 
-      // Chốt ô cũ trước khi chuyển sang ô khác (đặc biệt là chuẩn hóa dd/mm).
+      // Chốt ô cũ trước khi chuyển sang ô khác (chuẩn hóa dd/mm).
       if (state.active) commitActiveCell();
       state.active = { index, field };
-      if (field === 'date') state.original = row.date || '';
-      else {
-        const value = row[field];
-        state.original = value ? String(value).replace('.', ',') : '';
-      }
-      state.buffer = state.original;
+      state.buffer = field === 'date' ? (row.date || '') : (row[field] ? String(row[field]).replace('.', ',') : '');
       state.fresh = true;
       refreshKeyboardKeys();
       refreshRow(index);
@@ -861,7 +866,6 @@ function openKeyboard() {
             showToast('Ngày chưa hợp lệ. Hãy nhập theo dạng dd/mm hoặc dd/mm/yyyy.', true);
             return;
           }
-          // Ghi lại chuỗi đã chuẩn hóa trước khi đóng bàn phím.
           applyKeyboardBuffer();
         }
         commitActiveCell();
@@ -922,7 +926,6 @@ function openKeyboard() {
         const index = Number(rowElement.dataset.index);
         const field = numericCell.dataset.field;
         if (state.active?.index !== index || state.active?.field !== field) activateCell(index, field, numericCell);
-        else requestAnimationFrame(() => requestAnimationFrame(() => scrollActiveIntoView(true)));
         return;
       }
       if (event.target.matches('select[data-field="unit"]') && state.active) {
@@ -1010,6 +1013,7 @@ function openKeyboard() {
             await callApi({ action: 'saveBatch', batchName, rows: rowsSnapshot });
             if (requestRevision === state.revision && batchName === state.batchName) {
               state.dirty = false;
+              clearDraft(batchName);
               setStatus('Đã lưu ✓', 'ok');
             } else {
               state.dirty = true;
@@ -1062,13 +1066,27 @@ function openKeyboard() {
     $('#btnRefresh').addEventListener('click', loadBatches);
     $('#btnCreate').addEventListener('click', createBatch);
 
+    async function refreshCurrentBatch() {
+      const name = state.batchName;
+      try {
+        const result = await callApi({ action: 'getBatchData', batchName: name });
+        if (name !== state.batchName || state.dirty || state.saving || state.active) return;
+        state.rows = normalizeRows(result.rows);
+        renderRows();
+        setStatus('Đã đồng bộ ✓', 'ok');
+      } catch (_) {}
+    }
+
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && state.detailOpen && state.loaded) {
-        if (state.active?.field === 'date' && !isValidDateInput(state.buffer.trim())) return;
-        commitActiveCell();
-        closeKeyboard();
-        if (state.dirty) saveBatchData();
-      }
+      if (document.hidden) {
+        if (state.detailOpen && state.loaded) {
+          if (state.active?.field === 'date' && !isValidDateInput(state.buffer.trim())) return;
+          commitActiveCell();
+          closeKeyboard();
+          if (state.dirty) saveBatchData();
+        }
+      } else if (!state.detailOpen) loadBatches();
+      else if (state.loaded && !state.dirty && !state.saving && !state.active) refreshCurrentBatch();
     });
 
     window.addEventListener('online', () => {
@@ -1100,7 +1118,7 @@ function openKeyboard() {
           <td>${escapeHTML(formatNumber(row.qty, 3))}</td>
           <td>${escapeHTML(row.unit)}</td>
           <td>${escapeHTML(formatNumber(row.price, 2))}</td>
-          <td class="money">${escapeHTML(formatNumber(row.qty * row.price, 0))}</td>
+          <td class="money">${escapeHTML(formatNumber(Math.round(row.qty * row.price), 0))}</td>
         </tr>`).join('');
       sheet.innerHTML = `
         <h2>${escapeHTML(state.batchName)}</h2>
@@ -1112,7 +1130,6 @@ function openKeyboard() {
         </table>`;
       document.body.appendChild(sheet);
       try {
-        // Chờ trình duyệt dàn trang để html2canvas lấy đủ tất cả dòng, không phụ thuộc vùng cuộn.
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const canvas = await html2canvas(sheet, {
           scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)),
@@ -1133,7 +1150,6 @@ function openKeyboard() {
             return;
           } catch (shareError) {
             if (shareError?.name === 'AbortError') return;
-            // Tiếp tục tải tệp nếu chia sẻ không được hỗ trợ hoặc bị lỗi.
           }
         }
         const objectUrl = URL.createObjectURL(blob);
@@ -1152,9 +1168,7 @@ function openKeyboard() {
 
     $('#btnExport').addEventListener('click', exportImage);
 
-    /* ---------------- PWA metadata / icon ----------------
-       Manifest được tạo động để vẫn giữ ứng dụng trong một file HTML duy nhất.
-    */
+    /* ---------------- PWA: manifest và icon tạo động ---------------- */
     function createPwaAssets() {
       const makeIcon = size => {
         const canvas = document.createElement('canvas');
@@ -1166,9 +1180,8 @@ function openKeyboard() {
         context.fillText('ĐP', size / 2, size * .53);
         return canvas.toDataURL('image/png');
       };
-      const icon180 = makeIcon(180);
       const appleIcon = document.createElement('link');
-      appleIcon.rel = 'apple-touch-icon'; appleIcon.href = icon180; document.head.appendChild(appleIcon);
+      appleIcon.rel = 'apple-touch-icon'; appleIcon.href = makeIcon(180); document.head.appendChild(appleIcon);
       try {
         const manifest = {
           id: location.pathname,
