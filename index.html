@@ -529,7 +529,7 @@
     }
 
     /* ---------------- Danh sách đợt ---------------- */
-    async function loadBatches() {
+async function loadBatches() {
       $('#homeSub').textContent = 'Đang tải danh sách…';
       $('#btnRefresh').disabled = true;
       try {
@@ -537,8 +537,13 @@
         const batchValues = Array.isArray(result?.batches) ? result.batches
           : Array.isArray(result?.data) ? result.data
           : Array.isArray(result) ? result : [];
-        // Apps Script insertSheet() thường thêm sheet mới vào cuối; đảo thứ tự để đợt mới nhất hiện trên cùng.
-        state.batches = batchValues.map(getBatchName).filter(Boolean).reverse();
+
+        const names = batchValues.map(getBatchName).filter(Boolean);
+        const templateBatches = names.filter(name => name.trim().toLocaleLowerCase('vi') === 'mẫu');
+        const normalBatches = names.filter(name => name.trim().toLocaleLowerCase('vi') !== 'mẫu');
+
+        // Giữ nguyên thứ tự từ Google Sheets (đợt mới nhất ở đầu) và đặt "Mẫu" ở cuối danh sách
+        state.batches = [...normalBatches, ...templateBatches];
         renderBatchList();
       } catch (error) {
         renderBatchList();
