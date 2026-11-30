@@ -735,12 +735,14 @@
       });
     }
 
-    function openKeyboard() {
-      $('#keyboard').classList.add('open');
-      $('#detail').classList.add('keyboard-open');
-      // Đợi bàn phím mở và layout co giãn xong rồi đưa ô đang sửa vào vùng nhìn thấy.
-      requestAnimationFrame(() => requestAnimationFrame(() => scrollActiveIntoView(true)));
-    }
+   let keyboardScrollTimer = null;
+function openKeyboard() {
+  $('#keyboard').classList.add('open');
+  $('#detail').classList.add('keyboard-open');
+  clearTimeout(keyboardScrollTimer);
+  requestAnimationFrame(() => scrollActiveIntoView(true));
+  keyboardScrollTimer = setTimeout(() => scrollActiveIntoView(true), 220);
+}
 
     function closeKeyboard() {
       $('#keyboard').classList.remove('open');
