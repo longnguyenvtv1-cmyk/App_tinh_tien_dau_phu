@@ -40,7 +40,7 @@
     button { cursor: pointer; }
     button:focus-visible, select:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
     .screen {
-      display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh;
+      position: fixed; inset: 0; display: flex; flex-direction: column;
       padding-top: var(--safe-top); min-height: 0;
     }
     .hidden { display: none !important; }
@@ -99,6 +99,11 @@
     }
     .detail-heading { min-width: 0; text-align: center; }
     .detail-heading strong { display: block; overflow: hidden; color: var(--blue-dark); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+    #detailTitle {
+      display: inline-block; position: relative; max-width: 100%; padding: 4px 20px 2px 0;
+      vertical-align: top; cursor: pointer;
+    }
+    #detailTitle::after { content: '✎'; position: absolute; right: 0; top: 4px; color: var(--muted); font-size: 14px; font-weight: 400; }
     .status {
       display: block; width: 100%; min-height: 16px; margin-top: 2px; padding: 0; overflow: hidden;
       border: 0; background: transparent; color: var(--muted); font-size: 11px;
@@ -675,6 +680,43 @@
     $('#detailStatus').addEventListener('click', () => {
       if (!state.loaded && state.batchName) openBatch(state.batchName, false);
     });
+
+    async function renameCurrentBatch() {
+      if (!state.loaded) return showToast('Dữ liệu chưa tải xong, chưa thể đổi tên.', true);
+      const oldName = state.batchName;
+      const input = await openDialog({
+        title: 'Đổi tên đợt', message: 'Nhập tên mới cho đợt này.', inputValue: oldName, confirmText: 'Đổi tên'
+      });
+      if (input === null) return;
+      const name = String(input).trim();
+      if (name === oldName) return;
+      if (!name) return showToast('Bạn chưa nhập tên đợt.', true);
+      if (name.length > 100 || /[\[\]*?:\/\\]/.test(name)) {
+        return showToast('Tên tối đa 100 ký tự và không chứa [ ] * ? : / \\', true);
+      }
+      if (isTemplate(name) || state.batches.some(b => b !== oldName && b.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi'))) {
+        return showToast('Tên đợt này đã tồn tại.', true);
+      }
+      commitActiveCell();
+      closeKeyboard();
+      setBusy('Đang đổi tên…');
+      try {
+        // Lưu xong dữ liệu cũ rồi mới đổi tên, tránh tạo lại đợt trùng tên cũ.
+        if (state.dirty) saveBatchData();
+        while (state.saving) await delay(40);
+        if (state.dirty) throw new Error('Còn thay đổi chưa lưu được. Hãy bấm Lưu rồi thử lại.');
+        const result = await callApi({ action: 'renameBatch', batchName: oldName, newName: name });
+        clearDraft(oldName);
+        state.batchName = name;
+        state.batches = result.batches || state.batches.map(b => (b === oldName ? name : b));
+        $('#detailTitle').textContent = name;
+        setStatus('Đã đổi tên ✓', 'ok');
+        showToast('Đã đổi tên đợt.');
+      } catch (error) {
+        showToast(`Không đổi được tên: ${error.message}`, true);
+      } finally { setBusy(); }
+    }
+    $('#detailTitle').addEventListener('click', renameCurrentBatch);
 
     function renderRows() {
       const container = $('#dataRows');
