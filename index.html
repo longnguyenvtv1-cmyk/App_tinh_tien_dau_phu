@@ -53,8 +53,9 @@
     .home-header h1 { margin: 0; color: var(--blue-dark); font-size: clamp(23px, 6vw, 28px); line-height: 1.2; }
     .home-header p { margin: 5px 0 0; color: var(--muted); font-size: 15px; }
     .icon-button {
-      flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%;
-      background: var(--blue-soft); color: #1D4ED8; font-size: 27px; font-weight: 700;
+      flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+      padding: 0; border: 0; border-radius: 50%; background: var(--blue-soft); color: #1D4ED8;
+      font-size: 27px; font-weight: 700; line-height: 1;
     }
     .icon-button:active { transform: scale(.94); }
     .batch-list {
@@ -79,9 +80,10 @@
     .batch-delete:active { background: #FEE2E2; }
     .empty-state { padding: 58px 20px; color: var(--muted); text-align: center; font-size: 17px; line-height: 1.7; }
     .fab {
-      position: fixed; z-index: 5; left: 50%; bottom: calc(22px + var(--safe-bottom)); transform: translateX(-50%);
-      width: 76px; height: 76px; border: 0; border-radius: 50%; background: var(--blue); color: #FFF;
-      box-shadow: 0 8px 20px rgba(37,99,235,.38); font-size: 48px; line-height: 1;
+      position: fixed; z-index: 5; left: 50%; bottom: calc(20px + var(--safe-bottom)); transform: translateX(-50%);
+      width: 96px; height: 84px; display: flex; align-items: center; justify-content: center;
+      padding: 0; border: 0; border-radius: 999px; background: var(--blue); color: #FFF;
+      box-shadow: 0 8px 20px rgba(37,99,235,.38); font-size: 50px; font-weight: 500; line-height: 1;
     }
     .fab:active { transform: translateX(-50%) scale(.94); background: #1D4ED8; }
 
@@ -147,7 +149,7 @@
     .delete-row:active { transform: scale(.9); }
     .row-actions { display: flex; gap: 9px; margin-top: 7px; }
     .add-row {
-      flex: 1; min-height: 56px; border: 2px dashed var(--blue); border-radius: 14px;
+      flex: 1; min-height: 68px; padding: 8px 12px; border: 2px dashed var(--blue); border-radius: 14px;
       background: var(--blue-pale); color: #1D4ED8; font-size: 18px; font-weight: 800;
     }
     .save-button {
@@ -157,25 +159,25 @@
     .add-row:active, .save-button:active { transform: scale(.97); }
     .total-bar {
       flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 11px 15px calc(11px + var(--safe-bottom)); background: var(--blue-dark); color: #FFF;
+      min-height: 54px; padding: 5px 12px calc(5px + var(--safe-bottom)); background: var(--blue-dark); color: #FFF;
       box-shadow: 0 -4px 12px rgba(0,0,0,.10);
     }
-    #detail.keyboard-open .total-bar { padding-bottom: 11px; }
-    .total-label strong { display: block; font-size: 16px; letter-spacing: .3px; }
-    .total-bar small { display: block; margin-top: 3px; opacity: .86; font-size: 12px; }
+    #detail.keyboard-open .total-bar { padding-bottom: 5px; }
+    .total-label strong { display: block; font-size: 13px; letter-spacing: .25px; }
+    .total-bar small { display: block; margin-top: 2px; opacity: .86; font-size: 10px; }
     .total-money { text-align: right; }
-    #totalMoney { display: block; font-size: clamp(20px, 5.8vw, 25px); font-weight: 850; white-space: nowrap; }
+    #totalMoney { display: block; font-size: clamp(17px, 4.8vw, 21px); font-weight: 850; white-space: nowrap; }
 
     /* Bàn phím số 4 x 4 */
     .keyboard {
       flex: none; max-height: 0; overflow: hidden; border-top: 1px solid var(--line); background: #F4F6F9;
       transition: max-height .26s ease;
     }
-    .keyboard.open { max-height: 430px; }
+    .keyboard.open { max-height: 460px; }
     .keyboard-grid {
-      --key-size: clamp(43px, min(14vw, 7.8vh), 61px);
+      --key-size: clamp(54px, min(17vw, 10vh), 72px);
       display: grid; grid-template-columns: repeat(4, var(--key-size)); justify-content: center;
-      gap: 9px 12px; padding: 11px 10px calc(12px + var(--safe-bottom));
+      gap: 10px 12px; padding: 9px 10px calc(10px + var(--safe-bottom));
       transform: translateY(18px); opacity: .75; transition: transform .26s ease, opacity .26s ease;
     }
     .keyboard.open .keyboard-grid { transform: translateY(0); opacity: 1; }
@@ -183,13 +185,13 @@
       width: var(--key-size); height: var(--key-size); display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line);
       border-radius: 50%; background: #FFF; color: var(--ink); box-shadow: 0 2px 4px rgba(0,0,0,.06);
-      font-size: 25px; font-weight: 650; line-height: 1; transition: transform .08s, background .08s;
+      font-size: 27px; font-weight: 650; line-height: 1; transition: transform .08s, background .08s;
     }
     .key small { margin-top: 3px; font-size: 9px; font-weight: 700; }
-    .key.function { border-color: #BFDBFE; background: var(--blue-soft); color: #1D4ED8; font-size: 20px; }
+    .key.function { border-color: #BFDBFE; background: var(--blue-soft); color: #1D4ED8; font-size: 19px; }
     .key.done {
       grid-column: span 2; width: calc(var(--key-size) * 2 + 12px); border-color: var(--blue);
-      border-radius: 999px; background: var(--blue); color: #FFF; font-size: 21px; font-weight: 800;
+      border-radius: 999px; background: var(--blue); color: #FFF; font-size: 22px; font-weight: 800;
     }
     .key:active { transform: scale(.95); background: #E2E8F0; }
     .key.function:active { background: #BFDBFE; }
@@ -437,7 +439,7 @@
         modal.innerHTML = `
           <div class="modal-card">
             <h2 id="modalTitle"></h2><p id="modalMessage"></p>
-            ${inputValue !== null ? '<input id="modalInput" type="text" maxlength="70" autocomplete="off" enterkeyhint="done">' : ''}
+            ${inputValue !== null ? '<input id="modalInput" type="text" autocomplete="off" enterkeyhint="done">' : ''}
             <div class="modal-actions">
               <button type="button" class="modal-cancel" id="modalCancel">Hủy</button>
               <button type="button" class="modal-confirm${danger ? ' danger' : ''}" id="modalConfirm"></button>
@@ -535,7 +537,8 @@
         const batchValues = Array.isArray(result?.batches) ? result.batches
           : Array.isArray(result?.data) ? result.data
           : Array.isArray(result) ? result : [];
-        state.batches = batchValues.map(getBatchName).filter(Boolean);
+        // Apps Script insertSheet() thường thêm sheet mới vào cuối; đảo thứ tự để đợt mới nhất hiện trên cùng.
+        state.batches = batchValues.map(getBatchName).filter(Boolean).reverse();
         renderBatchList();
       } catch (error) {
         renderBatchList();
@@ -574,9 +577,8 @@
         title: 'Tạo đợt mới', message: 'Nhập tên gợi nhớ, ví dụ: Đợt 1 - Tháng 11', inputValue: '', confirmText: 'Tạo'
       });
       if (input === null) return;
-      const name = String(input).trim();
-      if (!name) return showToast('Bạn chưa nhập tên đợt.', true);
-      if (/[\[\]*?:/\\]/.test(name)) return showToast('Tên đợt không được chứa: [ ] * ? : / \\', true);
+      const name = String(input ?? '');
+      if (!name.trim()) return showToast('Bạn chưa nhập tên đợt.', true);
       if (state.batches.some(existing => existing.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi'))) {
         return showToast('Tên đợt này đã tồn tại.', true);
       }
@@ -714,7 +716,7 @@
     /* ---------------- Bàn phím ảo ---------------- */
     const KEY_LAYOUT = [
       { key: '7', label: '7' }, { key: '8', label: '8' }, { key: '9', label: '9' }, { key: 'back', label: '⌫', note: 'Xóa', type: 'function' },
-      { key: '4', label: '4' }, { key: '5', label: '5' }, { key: '6', label: '6' }, { key: 'undo', label: '↩', note: 'Hoàn tác', type: 'function' },
+      { key: '4', label: '4' }, { key: '5', label: '5' }, { key: '6', label: '6' }, { key: 'clear', label: 'AC', type: 'function' },
       { key: '1', label: '1' }, { key: '2', label: '2' }, { key: '3', label: '3' }, { key: '/', label: '/', type: 'function' },
       { key: '0', label: '0' }, { key: ',', label: ',' }, { key: 'done', label: 'Xong', type: 'done' }
     ];
@@ -736,7 +738,8 @@
     function openKeyboard() {
       $('#keyboard').classList.add('open');
       $('#detail').classList.add('keyboard-open');
-      requestAnimationFrame(() => scrollActiveIntoView());
+      // Đợi bàn phím mở và layout co giãn xong rồi đưa ô đang sửa vào vùng nhìn thấy.
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollActiveIntoView(true)));
     }
 
     function closeKeyboard() {
@@ -744,14 +747,30 @@
       $('#detail').classList.remove('keyboard-open');
     }
 
-    function scrollActiveIntoView() {
+    function scrollActiveIntoView(center = false) {
       const activeCell = $('.cell.active');
       const scroller = $('#tableWrap');
       if (!activeCell || !scroller) return;
+
       const cellRect = activeCell.getBoundingClientRect();
       const scrollRect = scroller.getBoundingClientRect();
-      if (cellRect.bottom > scrollRect.bottom - 8) scroller.scrollTop += cellRect.bottom - scrollRect.bottom + 16;
-      else if (cellRect.top < scrollRect.top + 55) scroller.scrollTop -= scrollRect.top + 55 - cellRect.top;
+      const headerRect = $('.table-head')?.getBoundingClientRect();
+      const totalRect = $('.total-bar')?.getBoundingClientRect();
+      const keyboardRect = $('#keyboard')?.getBoundingClientRect();
+      const safeTop = Math.max(scrollRect.top + 8, (headerRect?.bottom ?? scrollRect.top) + 8);
+      const safeBottom = Math.min(
+        scrollRect.bottom - 8,
+        totalRect?.top ?? scrollRect.bottom,
+        keyboardRect?.top ?? scrollRect.bottom
+      );
+      const safeHeight = Math.max(0, safeBottom - safeTop);
+      const cellAbove = cellRect.top < safeTop;
+      const cellBelow = cellRect.bottom > safeBottom;
+      if (!center && !cellAbove && !cellBelow) return;
+
+      const targetTop = safeTop + Math.max(0, (safeHeight - cellRect.height) / 2);
+      const nextScrollTop = Math.max(0, scroller.scrollTop + cellRect.top - targetTop);
+      scroller.scrollTo({ top: nextScrollTop, behavior: 'smooth' });
     }
 
     function refreshKeyboardKeys() {
@@ -760,13 +779,17 @@
       $('[data-key=","]')?.classList.toggle('disabled', isDate);
     }
 
-    function activateCell(index, field) {
+    function activateCell(index, field, cellElement = null) {
       const row = state.rows[index];
       if (!row || !['date', 'qty', 'price'].includes(field)) return;
       if (state.active?.index === index && state.active?.field === field) {
+        if (cellElement && document.activeElement !== cellElement) cellElement.focus({ preventScroll: true });
         openKeyboard();
         return;
       }
+
+      // Chốt ô cũ trước khi chuyển sang ô khác (đặc biệt là chuẩn hóa dd/mm).
+      if (state.active) commitActiveCell();
       state.active = { index, field };
       if (field === 'date') state.original = row.date || '';
       else {
@@ -777,13 +800,27 @@
       state.fresh = true;
       refreshKeyboardKeys();
       refreshRow(index);
+      if (cellElement && document.activeElement !== cellElement) cellElement.focus({ preventScroll: true });
       openKeyboard();
+    }
+
+    function normalizeDateInput(value) {
+      const text = String(value ?? '').trim();
+      const match = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(text);
+      if (!match) return text.replace(/\/+$/, '');
+      return `${pad2(match[1])}/${pad2(match[2])}${match[3] ? `/${match[3]}` : ''}`;
     }
 
     function commitActiveCell() {
       if (!state.active) return;
       const { index, field } = state.active;
-      if (field === 'date' && state.rows[index]) state.rows[index].date = String(state.rows[index].date || '').replace(/\/+$/, '');
+      if (field === 'date' && state.rows[index]) {
+        const normalized = normalizeDateInput(state.buffer);
+        if (state.rows[index].date !== normalized) {
+          state.rows[index].date = normalized;
+          markDirty();
+        }
+      }
       state.active = null;
       state.fresh = false;
       refreshRow(index);
@@ -804,9 +841,14 @@
     function handleKey(key) {
       if (key === 'done') {
         if (!state.active) { closeKeyboard(); return; }
-        if (state.active.field === 'date' && !isValidDateInput(state.buffer.trim())) {
-          showToast('Ngày chưa hợp lệ. Hãy nhập theo dạng dd/mm hoặc dd/mm/yyyy.', true);
-          return;
+        if (state.active.field === 'date') {
+          state.buffer = normalizeDateInput(state.buffer);
+          if (!isValidDateInput(state.buffer)) {
+            showToast('Ngày chưa hợp lệ. Hãy nhập theo dạng dd/mm hoặc dd/mm/yyyy.', true);
+            return;
+          }
+          // Ghi lại chuỗi đã chuẩn hóa trước khi đóng bàn phím.
+          applyKeyboardBuffer();
         }
         commitActiveCell();
         closeKeyboard();
@@ -819,9 +861,9 @@
       if (key === 'back') {
         next = next.slice(0, -1);
         state.fresh = false;
-      } else if (key === 'undo') {
-        next = state.original;
-        state.fresh = true;
+      } else if (key === 'clear') {
+        next = '';
+        state.fresh = false;
       } else {
         if ((key === '/' && field !== 'date') || (key === ',' && field === 'date')) return;
         if (state.fresh) next = '';
@@ -848,7 +890,7 @@
       const index = Number(rowElement.dataset.index);
       if (event.target.closest('.delete-row')) { deleteRow(index); return; }
       const cell = event.target.closest('.cell[data-field]');
-      if (cell && cell.tagName !== 'SELECT') activateCell(index, cell.dataset.field);
+      if (cell && cell.tagName !== 'SELECT') activateCell(index, cell.dataset.field, cell);
     });
 
     $('#dataRows').addEventListener('keydown', event => {
@@ -856,10 +898,19 @@
       if (!cell || !['Enter', ' '].includes(event.key)) return;
       event.preventDefault();
       const rowElement = cell.closest('.data-row');
-      activateCell(Number(rowElement.dataset.index), cell.dataset.field);
+      activateCell(Number(rowElement.dataset.index), cell.dataset.field, cell);
     });
 
     $('#dataRows').addEventListener('focusin', event => {
+      const numericCell = event.target.closest('.cell[role="button"]');
+      if (numericCell) {
+        const rowElement = numericCell.closest('.data-row');
+        const index = Number(rowElement.dataset.index);
+        const field = numericCell.dataset.field;
+        if (state.active?.index !== index || state.active?.field !== field) activateCell(index, field, numericCell);
+        else requestAnimationFrame(() => requestAnimationFrame(() => scrollActiveIntoView(true)));
+        return;
+      }
       if (event.target.matches('select[data-field="unit"]') && state.active) {
         commitActiveCell();
         closeKeyboard();
