@@ -1,477 +1,1135 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tính Tiền Đậu">
-<meta name="theme-color" content="#2563EB">
-<meta name="format-detection" content="telephone=no">
-<title>Sổ Tính Tiền Đậu Phụ</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#F1F5F9;color:#1E293B;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-button,select{font-family:inherit;touch-action:manipulation}
-.screen{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top)}
-.hidden{display:none!important}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tính Tiền Đậu">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Sổ Tính Tiền Đậu Phụ</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #2563EB;
+      --blue-dark: #1E3A8A;
+      --blue-soft: #DBEAFE;
+      --blue-pale: #EFF6FF;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --surface: #FFFFFF;
+      --page: #F1F5F9;
+      --danger: #DC2626;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+    body {
+      background: var(--page); color: var(--ink); user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; touch-action: manipulation;
+    }
+    button, select { font: inherit; touch-action: manipulation; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
+    .screen {
+      display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh;
+      padding-top: var(--safe-top); min-height: 0;
+    }
+    .hidden { display: none !important; }
 
-/* ===== Màn hình chính ===== */
-.hdr{padding:18px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hdr h1{font-size:26px;line-height:1.2;color:#1E3A8A}
-.hdr p{font-size:15px;color:#64748B;margin-top:4px}
-.ico{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#DBEAFE;color:#1D4ED8;font-size:24px;font-weight:700}
-.ico:active{transform:scale(.93)}
-.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px 130px;display:flex;flex-direction:column;gap:12px}
-.card{display:flex;align-items:stretch;background:#fff;border-radius:18px;border:1px solid #E2E8F0;box-shadow:0 2px 8px rgba(30,58,138,.08);overflow:hidden}
-.cn{flex:1;min-width:0;padding:22px 18px;font-size:21px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;word-break:break-word}
-.cn::after{content:'›';color:#94A3B8;font-size:30px;font-weight:400}
-.cn:active{background:#EFF6FF}
-.del{flex:none;width:64px;border:0;border-left:1px solid #E2E8F0;background:#fff;font-size:24px}
-.del:active{background:#FEE2E2}
-.empty{text-align:center;color:#64748B;font-size:18px;line-height:1.7;padding:60px 20px}
-#fab{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:76px;height:76px;border-radius:50%;border:0;background:#2563EB;color:#fff;font-size:48px;line-height:1;box-shadow:0 8px 20px rgba(37,99,235,.45)}
-#fab:active{transform:translateX(-50%) scale(.93)}
+    /* Trang danh sách đợt */
+    .home-header {
+      flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 18px 18px 12px;
+    }
+    .home-header h1 { margin: 0; color: var(--blue-dark); font-size: clamp(23px, 6vw, 28px); line-height: 1.2; }
+    .home-header p { margin: 5px 0 0; color: var(--muted); font-size: 15px; }
+    .icon-button {
+      flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%;
+      background: var(--blue-soft); color: #1D4ED8; font-size: 27px; font-weight: 700;
+    }
+    .icon-button:active { transform: scale(.94); }
+    .batch-list {
+      flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 8px 16px calc(120px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 12px;
+    }
+    .batch-card {
+      display: flex; align-items: stretch; overflow: hidden; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 2px 8px rgba(30,58,138,.07);
+    }
+    .batch-open {
+      min-width: 0; flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 20px 16px; border: 0; background: transparent; color: var(--ink); text-align: left;
+      font-size: 20px; font-weight: 700; overflow-wrap: anywhere;
+    }
+    .batch-open::after { content: '›'; flex: none; color: #94A3B8; font-size: 31px; font-weight: 400; }
+    .batch-open:active { background: var(--blue-pale); }
+    .batch-delete {
+      flex: none; width: 58px; border: 0; border-left: 1px solid var(--line); background: #FFF;
+      color: var(--danger); font-size: 23px;
+    }
+    .batch-delete:active { background: #FEE2E2; }
+    .empty-state { padding: 58px 20px; color: var(--muted); text-align: center; font-size: 17px; line-height: 1.7; }
+    .fab {
+      position: fixed; z-index: 5; left: 50%; bottom: calc(22px + var(--safe-bottom)); transform: translateX(-50%);
+      width: 76px; height: 76px; border: 0; border-radius: 50%; background: var(--blue); color: #FFF;
+      box-shadow: 0 8px 20px rgba(37,99,235,.38); font-size: 48px; line-height: 1;
+    }
+    .fab:active { transform: translateX(-50%) scale(.94); background: #1D4ED8; }
 
-/* ===== Màn hình chi tiết ===== */
-.bar{flex:none;display:grid;grid-template-columns:100px 1fr 100px;align-items:center;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #E2E8F0}
-.bk{justify-self:start;border:0;background:none;color:#1D4ED8;font-size:18px;font-weight:600;padding:10px 6px;white-space:nowrap}
-.ttl{text-align:center;min-width:0}
-.ttl b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ttl small{font-size:12px;color:#64748B}
-.ttl small.ok{color:#16A34A}.ttl small.busy{color:#2563EB}.ttl small.err{color:#DC2626;font-weight:700}
-.xb{justify-self:end;border:0;background:#2563EB;color:#fff;border-radius:12px;padding:11px 12px;font-size:15px;font-weight:700;white-space:nowrap}
-.xb:active{background:#1D4ED8}
-.wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:0 10px 14px}
-.th,.row{display:grid;grid-template-columns:1.1fr .85fr 1.45fr 1.15fr 32px;gap:6px;align-items:center}
-.th{position:sticky;top:0;z-index:2;background:#F1F5F9;padding:10px 0 6px;font-size:13px;font-weight:700;color:#475569;text-align:center}
-.row{margin-bottom:8px}
-.c{height:50px;display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #E2E8F0;border-radius:12px;font-size:18px;font-weight:600;color:#1E293B;padding:0 4px;min-width:0;overflow:hidden;white-space:nowrap}
-.c:empty::before{content:attr(data-ph);color:#CBD5E1}
-.c.act{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.22)}
-.c.act::after{content:'';width:2px;height:24px;margin-left:2px;background:#2563EB;animation:bl 1s steps(2) infinite}
-.c.fresh{background:#DBEAFE}.c.fresh::after{display:none}
-select.c{-webkit-appearance:none;appearance:none;font-size:16px;text-align:center;text-align-last:center;padding:0 16px 0 4px;color:#1E293B;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748B'/%3E%3C/svg%3E") no-repeat right 6px center/10px}
-.rx{width:32px;height:44px;border:0;background:none;color:#EF4444;font-size:20px}
-.acts{display:flex;gap:10px;margin-top:6px}
-#btnAdd{flex:1;height:58px;border:2px dashed #2563EB;background:#EFF6FF;color:#1D4ED8;border-radius:14px;font-size:20px;font-weight:700}
-#btnSave{width:96px;border:0;border-radius:14px;background:#DBEAFE;color:#1D4ED8;font-size:17px;font-weight:700}
-#btnAdd:active,#btnSave:active{transform:scale(.97)}
-.tot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1E3A8A;color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(0,0,0,.12)}
-#detail.kbo .tot{padding-bottom:12px}
-.tot small{display:block;font-size:13px;opacity:.85}
-.tot .l b{font-size:17px;letter-spacing:.5px}
-.tot .r{text-align:right}
-#tMoney{font-size:24px;font-weight:800}
+    /* Trang chi tiết */
+    .detail-bar {
+      flex: none; display: grid; grid-template-columns: minmax(76px, 92px) minmax(0,1fr) minmax(82px, 94px);
+      align-items: center; gap: 5px; min-height: 62px; padding: 5px 9px;
+      background: #FFF; border-bottom: 1px solid var(--line);
+    }
+    .back-button {
+      justify-self: start; padding: 10px 3px; border: 0; background: transparent;
+      color: #1D4ED8; font-size: 16px; font-weight: 700; white-space: nowrap;
+    }
+    .detail-heading { min-width: 0; text-align: center; }
+    .detail-heading strong { display: block; overflow: hidden; color: var(--blue-dark); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+    .status {
+      display: block; width: 100%; min-height: 16px; margin-top: 2px; padding: 0; overflow: hidden;
+      border: 0; background: transparent; color: var(--muted); font-size: 11px;
+      text-align: center; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+    }
+    .status.busy { color: var(--blue); }
+    .status.ok { color: #15803D; }
+    .status.error { color: var(--danger); font-weight: 700; }
+    .export-button {
+      justify-self: end; min-height: 42px; padding: 0 10px; border: 0; border-radius: 12px;
+      background: var(--blue); color: #FFF; font-size: 14px; font-weight: 800; white-space: nowrap;
+    }
+    .export-button:active { background: #1D4ED8; transform: scale(.97); }
+    .table-wrap {
+      flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch; scroll-behavior: smooth; padding: 0 9px 14px;
+    }
+    .table-head, .data-row {
+      display: grid; grid-template-columns: minmax(0,1.04fr) minmax(0,.82fr) minmax(0,1.34fr) minmax(0,1.08fr) 28px;
+      gap: 5px; align-items: center;
+    }
+    .table-head {
+      position: sticky; z-index: 3; top: 0; padding: 10px 0 7px; background: var(--page);
+      color: #475569; text-align: center; font-size: clamp(10px, 2.8vw, 13px); font-weight: 800;
+    }
+    .data-row { position: relative; margin: 0 0 8px; }
+    .cell {
+      min-width: 0; height: 49px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 0 3px; border: 1.5px solid var(--line); border-radius: 11px;
+      background: #FFF; color: var(--ink); font-size: clamp(14px, 3.9vw, 17px); font-weight: 650;
+      text-align: center; white-space: nowrap;
+    }
+    .cell.empty::before { content: attr(data-placeholder); color: #94A3B8; font-weight: 500; }
+    .cell.active { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.19); }
+    .cell.active::after { content: ''; width: 2px; height: 23px; margin-left: 2px; background: var(--blue); animation: caretBlink 1s steps(2) infinite; }
+    .cell.active.fresh::after { display: none; }
+    .cell.active.fresh { background: var(--blue-pale); }
+    select.cell {
+      display: block; width: 100%; appearance: none; -webkit-appearance: none;
+      padding: 0 14px 0 3px; background-color: #FFF;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748B'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 4px center; background-size: 9px 6px;
+      font-size: clamp(11px, 3.2vw, 14px); font-weight: 650; text-align: center; text-align-last: center;
+    }
+    .delete-row {
+      width: 28px; height: 43px; padding: 0; border: 0; background: transparent; color: #EF4444; font-size: 19px;
+    }
+    .delete-row:active { transform: scale(.9); }
+    .row-actions { display: flex; gap: 9px; margin-top: 7px; }
+    .add-row {
+      flex: 1; min-height: 56px; border: 2px dashed var(--blue); border-radius: 14px;
+      background: var(--blue-pale); color: #1D4ED8; font-size: 18px; font-weight: 800;
+    }
+    .save-button {
+      flex: none; width: 84px; min-height: 56px; border: 0; border-radius: 14px;
+      background: var(--blue-soft); color: #1D4ED8; font-size: 16px; font-weight: 800;
+    }
+    .add-row:active, .save-button:active { transform: scale(.97); }
+    .total-bar {
+      flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 15px calc(11px + var(--safe-bottom)); background: var(--blue-dark); color: #FFF;
+      box-shadow: 0 -4px 12px rgba(0,0,0,.10);
+    }
+    #detail.keyboard-open .total-bar { padding-bottom: 11px; }
+    .total-label strong { display: block; font-size: 16px; letter-spacing: .3px; }
+    .total-bar small { display: block; margin-top: 3px; opacity: .86; font-size: 12px; }
+    .total-money { text-align: right; }
+    #totalMoney { display: block; font-size: clamp(20px, 5.8vw, 25px); font-weight: 850; white-space: nowrap; }
 
-/* ===== Bàn phím số tùy chỉnh ===== */
-.kb{flex:none;max-height:0;overflow:hidden;background:#F4F6F9;border-top:1px solid #E2E8F0;transition:max-height .28s ease}
-.kb.open{max-height:460px}
-.kbin{--k:clamp(44px,min(15vw,8.2vh),64px);display:grid;grid-template-columns:repeat(4,var(--k));justify-content:center;gap:12px 14px;padding:14px 10px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .28s ease}
-.kb.open .kbin{transform:none}
-.k{height:var(--k);border-radius:999px;border:1px solid #E2E8F0;background:#fff;color:#1E293B;font-size:26px;font-weight:600;padding:0;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.06);transition:transform .08s,background .08s}
-.k small{font-size:11px;font-weight:600}
-.k.fn{background:#DBEAFE;border-color:#BFDBFE;color:#1D4ED8}
-.k.ok{grid-column:span 2;background:#2563EB;border-color:#2563EB;color:#fff;font-size:24px;font-weight:700}
-.k:active{transform:scale(.95);background:#E2E8F0}
-.k.fn:active{background:#BFDBFE}.k.ok:active{background:#1D4ED8}
-.k.dis{opacity:.35}
+    /* Bàn phím số 4 x 4 */
+    .keyboard {
+      flex: none; max-height: 0; overflow: hidden; border-top: 1px solid var(--line); background: #F4F6F9;
+      transition: max-height .26s ease;
+    }
+    .keyboard.open { max-height: 430px; }
+    .keyboard-grid {
+      --key-size: clamp(43px, min(14vw, 7.8vh), 61px);
+      display: grid; grid-template-columns: repeat(4, var(--key-size)); justify-content: center;
+      gap: 9px 12px; padding: 11px 10px calc(12px + var(--safe-bottom));
+      transform: translateY(18px); opacity: .75; transition: transform .26s ease, opacity .26s ease;
+    }
+    .keyboard.open .keyboard-grid { transform: translateY(0); opacity: 1; }
+    .key {
+      width: var(--key-size); height: var(--key-size); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line);
+      border-radius: 50%; background: #FFF; color: var(--ink); box-shadow: 0 2px 4px rgba(0,0,0,.06);
+      font-size: 25px; font-weight: 650; line-height: 1; transition: transform .08s, background .08s;
+    }
+    .key small { margin-top: 3px; font-size: 9px; font-weight: 700; }
+    .key.function { border-color: #BFDBFE; background: var(--blue-soft); color: #1D4ED8; font-size: 20px; }
+    .key.done {
+      grid-column: span 2; width: calc(var(--key-size) * 2 + 12px); border-color: var(--blue);
+      border-radius: 999px; background: var(--blue); color: #FFF; font-size: 21px; font-weight: 800;
+    }
+    .key:active { transform: scale(.95); background: #E2E8F0; }
+    .key.function:active { background: #BFDBFE; }
+    .key.done:active { background: #1D4ED8; }
+    .key.disabled { opacity: .35; }
 
-/* ===== Hộp thoại, tải, thông báo ===== */
-#modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
-#modal.show{display:flex}
-.box{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:380px;animation:pop .18s ease}
-.box h3{font-size:21px;margin-bottom:8px;color:#1E3A8A}
-.box p{font-size:16px;color:#475569;line-height:1.5;margin-bottom:14px;word-break:break-word}
-.box input{width:100%;height:52px;border:2px solid #CBD5E1;border-radius:12px;font-size:18px;padding:0 14px;margin-bottom:16px;-webkit-user-select:text;user-select:text;outline:0}
-.box input:focus{border-color:#2563EB}
-.mb{display:flex;gap:10px}
-.mb button{flex:1;height:52px;border-radius:14px;border:0;font-size:18px;font-weight:700}
-.b2{background:#E2E8F0;color:#334155}.b1{background:#2563EB;color:#fff}.b1.dg{background:#DC2626}
-#busy{position:fixed;inset:0;background:rgba(255,255,255,.75);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:60;font-size:18px;font-weight:600;color:#1E3A8A}
-#busy.show{display:flex}
-.sp{width:46px;height:46px;border:5px solid #BFDBFE;border-top-color:#2563EB;border-radius:50%;animation:rot .8s linear infinite}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(110px + env(safe-area-inset-bottom));z-index:70;background:#1E293B;color:#fff;font-size:16px;line-height:1.4;padding:14px 16px;border-radius:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.show{opacity:1}#toast.err{background:#B91C1C}
-@keyframes bl{50%{opacity:0}}@keyframes rot{to{transform:rotate(360deg)}}@keyframes pop{from{transform:scale(.92);opacity:0}}
+    /* Modal, trạng thái bận, thông báo */
+    .modal {
+      position: fixed; z-index: 50; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: 22px; background: rgba(15,23,42,.52);
+    }
+    .modal.show { display: flex; }
+    .modal-card { width: 100%; max-width: 390px; padding: 22px; border-radius: 20px; background: #FFF; box-shadow: 0 18px 50px rgba(15,23,42,.2); animation: popIn .18s ease; }
+    .modal-card h2 { margin: 0 0 8px; color: var(--blue-dark); font-size: 21px; }
+    .modal-card p { margin: 0 0 15px; color: #475569; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+    .modal-card input {
+      width: 100%; height: 52px; margin: 0 0 16px; padding: 0 13px; border: 2px solid #CBD5E1;
+      border-radius: 12px; outline: 0; background: #FFF; color: var(--ink); font-size: 17px;
+      user-select: text; -webkit-user-select: text;
+    }
+    .modal-card input:focus { border-color: var(--blue); }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button { flex: 1; min-height: 50px; border: 0; border-radius: 13px; font-size: 17px; font-weight: 800; }
+    .modal-cancel { background: #E2E8F0; color: #334155; }
+    .modal-confirm { background: var(--blue); color: #FFF; }
+    .modal-confirm.danger { background: var(--danger); }
+    .busy-overlay {
+      position: fixed; z-index: 60; inset: 0; display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 13px; background: rgba(255,255,255,.78);
+      color: var(--blue-dark); font-size: 17px; font-weight: 700;
+    }
+    .busy-overlay.show { display: flex; }
+    .spinner { width: 44px; height: 44px; border: 5px solid #BFDBFE; border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; }
+    .toast {
+      position: fixed; z-index: 70; left: 15px; right: 15px; bottom: calc(105px + var(--safe-bottom));
+      padding: 13px 15px; border-radius: 13px; background: #1E293B; color: #FFF; text-align: center;
+      font-size: 15px; line-height: 1.4; opacity: 0; pointer-events: none; transform: translateY(7px);
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #B91C1C; }
 
-/* ===== Mẫu ảnh xuất ===== */
-.xp{position:fixed;left:-10000px;top:0;width:620px;background:#fff;padding:28px;color:#1E293B;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.xp h2{font-size:30px;color:#1E3A8A;text-align:center}
-.xp .s{text-align:center;color:#64748B;font-size:16px;margin:4px 0 18px}
-.xp table{width:100%;border-collapse:collapse;font-size:20px}
-.xp th{background:#2563EB;color:#fff;padding:10px 8px;font-size:17px}
-.xp td{padding:10px 8px;border-bottom:1px solid #E2E8F0;text-align:center}
-.xp td.r{text-align:right}
-.xp tfoot td{background:#DBEAFE;color:#1E3A8A;font-weight:800;border-top:3px solid #2563EB}
-</style>
+    /* Bản chụp xuất ảnh: vẫn nằm trong DOM và không bị đặt ngoài viewport */
+    .export-sheet {
+      position: fixed; left: 0; top: 0; z-index: 59; width: 680px; padding: 30px;
+      background: #FFF; color: var(--ink); opacity: 1; pointer-events: none;
+      font-family: Arial, sans-serif;
+    }
+    .export-sheet h2 { margin: 0; color: var(--blue-dark); font-size: 30px; text-align: center; overflow-wrap: anywhere; }
+    .export-sheet .export-date { margin: 7px 0 20px; color: var(--muted); font-size: 15px; text-align: center; }
+    .export-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 18px; }
+    .export-sheet th { padding: 11px 7px; background: var(--blue); color: #FFF; font-size: 16px; }
+    .export-sheet td { padding: 10px 7px; border-bottom: 1px solid var(--line); text-align: center; overflow-wrap: anywhere; }
+    .export-sheet td.money { text-align: right; }
+    .export-sheet tfoot td { border-top: 3px solid var(--blue); background: var(--blue-soft); color: var(--blue-dark); font-weight: 800; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.94); } }
+    @keyframes caretBlink { 50% { opacity: 0; } }
+    @media (max-width: 350px) {
+      .detail-bar { grid-template-columns: 72px minmax(0,1fr) 79px; padding-inline: 6px; }
+      .back-button { font-size: 14px; }
+      .export-button { padding-inline: 7px; font-size: 13px; }
+      .table-head, .data-row { gap: 3px; grid-template-columns: minmax(0,1fr) minmax(0,.78fr) minmax(0,1.25fr) minmax(0,1fr) 25px; }
+      .cell { height: 46px; }
+      .delete-row { width: 25px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
+  <main id="home" class="screen">
+    <header class="home-header">
+      <div>
+        <h1>Sổ Tính Tiền Đậu Phụ</h1>
+        <p id="homeSub" aria-live="polite">Đang kết nối dữ liệu…</p>
+      </div>
+      <button type="button" class="icon-button" id="btnRefresh" aria-label="Tải lại danh sách">↻</button>
+    </header>
+    <section class="batch-list" id="batchList" aria-label="Danh sách các đợt"></section>
+    <button type="button" class="fab" id="btnCreate" aria-label="Tạo đợt mới">+</button>
+  </main>
 
-<div id="home" class="screen">
-  <header class="hdr">
-    <div><h1>Sổ Tính Tiền Đậu Phụ</h1><p id="homeSub"></p></div>
-    <button class="ico" id="btnRefresh" aria-label="Tải lại">↻</button>
-  </header>
-  <main class="list" id="batchList"></main>
-  <button id="fab" aria-label="Tạo đợt mới">+</button>
-</div>
+  <main id="detail" class="screen hidden">
+    <header class="detail-bar">
+      <button type="button" class="back-button" id="btnBack">‹ Trở về</button>
+      <div class="detail-heading">
+        <strong id="detailTitle"></strong>
+        <button type="button" class="status" id="detailStatus" aria-label="Trạng thái đồng bộ"> </button>
+      </div>
+      <button type="button" class="export-button" id="btnExport">Xuất ảnh</button>
+    </header>
 
-<div id="detail" class="screen hidden">
-  <header class="bar">
-    <button class="bk" id="btnBack">‹ Trở về</button>
-    <div class="ttl"><b id="dTitle"></b><small id="dStatus"></small></div>
-    <button class="xb" id="btnExport">Xuất ảnh</button>
-  </header>
-  <div class="wrap" id="wrap">
-    <div class="th"><div>Ngày</div><div>Số lượng</div><div>Đơn vị</div><div>Đơn giá</div><div></div></div>
-    <div id="rows"></div>
-    <div class="acts"><button id="btnAdd">+ Thêm hàng</button><button id="btnSave">Lưu</button></div>
+    <section class="table-wrap" id="tableWrap" aria-label="Bảng nhập liệu">
+      <div class="table-head" aria-hidden="true">
+        <div>Ngày tháng</div><div>Số lượng</div><div>Đơn vị</div><div>Đơn giá</div><div></div>
+      </div>
+      <div id="dataRows"></div>
+      <div class="row-actions">
+        <button type="button" class="add-row" id="btnAddRow">+ Thêm hàng</button>
+        <button type="button" class="save-button" id="btnSave">Lưu</button>
+      </div>
+    </section>
+
+    <footer class="total-bar">
+      <div class="total-label">
+        <strong>TỔNG CỘNG</strong>
+        <small>Tổng số lượng: <span id="totalQty">0</span></small>
+      </div>
+      <div class="total-money">
+        <small>Tổng tiền</small>
+        <strong id="totalMoney">0 đ</strong>
+      </div>
+    </footer>
+
+    <section class="keyboard" id="keyboard" aria-label="Bàn phím số tùy chỉnh">
+      <div class="keyboard-grid" id="keyboardGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+  <div class="busy-overlay" id="busyOverlay" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div><div id="busyText">Đang xử lý…</div>
   </div>
-  <footer class="tot">
-    <div class="l"><b>TỔNG CỘNG</b><small>Số lượng: <span id="tQty">0</span></small></div>
-    <div class="r"><small>Tổng tiền</small><span id="tMoney">0 đ</span></div>
-  </footer>
-  <div class="kb" id="kb"><div class="kbin" id="kbin"></div></div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div id="modal"></div>
-<div id="busy"><div class="sp"></div><div id="busyTxt"></div></div>
-<div id="toast"></div>
+  <script>
+  (() => {
+    'use strict';
 
-<script>
-const API = 'https://script.google.com/macros/s/AKfycbxbROsUsk-dCwbLp07K54ys5wO6F8DIBK4_RyYSxAurLMVcRYVF1pvUZ3kR-S_2G8GmBg/exec';
-const UNITS = ['đậu rán', 'đậu trắng', 'nước'];
-const $ = s => document.querySelector(s);
-const st = { batches: [], name: '', rows: [], loaded: false, act: null, buf: '', orig: '', fresh: false, dirty: false, saving: false, pending: false };
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxbROsUsk-dCwbLp07K54ys5wO6F8DIBK4_RyYSxAurLMVcRYVF1pvUZ3kR-S_2G8GmBg/exec';
+    const UNITS = ['đậu rán', 'đậu trắng', 'nước'];
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-/* ---------- Tiện ích ---------- */
-const pad = n => String(n).padStart(2, '0');
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const num = s => parseFloat(String(s).replace(',', '.')) || 0;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-function fmt(n, d) {
-  const s = (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toString();
-  const p = s.split('.');
-  const i = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return p[1] ? i + ',' + p[1] : i;
-}
-function fmtBuf(s) {
-  const p = s.split(',');
-  const i = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return p[1] === undefined ? i : i + ',' + p[1];
-}
-function today() { const d = new Date(); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
-function nextDate(s) {
-  const m = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*$/.exec(s || '');
-  if (!m) return today();
-  let y = m[3] ? +m[3] : new Date().getFullYear();
-  if (m[3] && m[3].length === 2) y += 2000;
-  const d = new Date(y, +m[2] - 1, +m[1] + 1);
-  let out = pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
-  if (m[3]) out += '/' + (m[3].length === 2 ? String(d.getFullYear()).slice(2) : d.getFullYear());
-  return out;
-}
-let toastT;
-function toast(msg, err) {
-  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
-  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 4200 : 2200);
-}
-function setBusy(txt) { $('#busy').classList.toggle('show', !!txt); $('#busyTxt').textContent = txt || ''; }
-function setStatus(txt, cls) { const s = $('#dStatus'); s.textContent = txt; s.className = cls || ''; }
-function show(id) { $('#home').classList.toggle('hidden', id !== 'home'); $('#detail').classList.toggle('hidden', id !== 'detail'); }
+    const state = {
+      batches: [], batchName: '', rows: [], loaded: false,
+      active: null, buffer: '', original: '', fresh: false,
+      dirty: false, revision: 0, saving: false, saveQueued: false,
+      manualQueued: false, loadToken: 0, detailOpen: false
+    };
 
-function dialog({ title, msg = '', input = null, ok = 'OK', danger = false }) {
-  return new Promise(res => {
-    const m = $('#modal');
-    m.innerHTML = '<div class="box"><h3></h3><p></p>' + (input !== null ? '<input id="mIn" maxlength="60" autocomplete="off" enterkeyhint="done">' : '') +
-      '<div class="mb"><button class="b2" id="mNo">Hủy</button><button class="b1' + (danger ? ' dg' : '') + '" id="mYes"></button></div></div>';
-    m.querySelector('h3').textContent = title;
-    m.querySelector('p').textContent = msg;
-    m.querySelector('#mYes').textContent = ok;
-    const inp = m.querySelector('#mIn');
-    const close = v => { m.classList.remove('show'); m.innerHTML = ''; res(v); };
-    m.querySelector('#mNo').onclick = () => close(null);
-    m.querySelector('#mYes').onclick = () => close(inp ? inp.value : true);
-    if (inp) inp.onkeydown = e => { if (e.key === 'Enter') close(inp.value); };
-    m.classList.add('show');
-    if (inp) inp.focus();
-  });
-}
+    const pad2 = value => String(value).padStart(2, '0');
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
 
-/* ---------- Gọi API (Google Apps Script) ---------- */
-async function api(body) {
-  const isGet = body.action === 'getBatches' || body.action === 'getBatchData';
-  const r = isGet
-    ? await fetch(API + '?' + new URLSearchParams(body), { cache: 'no-store' })
-    : await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-  const j = await r.json();
-  if (!j.success) throw new Error(j.error || 'Lỗi không xác định');
-  return j;
-}
-
-/* ---------- Màn hình chính ---------- */
-async function loadBatches() {
-  setBusy('Đang tải danh sách…');
-  try { st.batches = (await api({ action: 'getBatches' })).batches || []; renderList(); }
-  catch (e) { renderList(); toast('Không tải được danh sách: ' + e.message, true); }
-  finally { setBusy(false); }
-}
-function renderList() {
-  const el = $('#batchList'); el.innerHTML = '';
-  $('#homeSub').textContent = st.batches.length ? st.batches.length + ' đợt' : '';
-  if (!st.batches.length) el.innerHTML = '<div class="empty">Chưa có đợt nào.<br>Bấm nút <b>+</b> bên dưới để tạo đợt mới.</div>';
-  st.batches.forEach(n => {
-    const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<div class="cn"><span></span></div><button class="del" aria-label="Xóa đợt">🗑️</button>';
-    c.querySelector('span').textContent = n;
-    c.querySelector('.cn').onclick = () => openBatch(n);
-    c.querySelector('.del').onclick = () => removeBatch(n);
-    el.appendChild(c);
-  });
-}
-async function removeBatch(n) {
-  const ok = await dialog({ title: 'Xóa đợt này?', msg: '“' + n + '” sẽ bị xóa khỏi Google Sheets và không khôi phục được.', ok: 'Xóa', danger: true });
-  if (!ok) return;
-  setBusy('Đang xóa…');
-  try { await api({ action: 'deleteBatch', batchName: n }); st.batches = st.batches.filter(b => b !== n); renderList(); toast('Đã xóa đợt'); }
-  catch (e) { toast('Không xóa được: ' + e.message, true); }
-  finally { setBusy(false); }
-}
-$('#btnRefresh').onclick = loadBatches;
-$('#fab').onclick = async () => {
-  const v = await dialog({ title: 'Tạo đợt mới', msg: 'Nhập tên gợi nhớ (ví dụ: Đợt 1 - Tháng 11)', input: '', ok: 'Tạo' });
-  if (v === null) return;
-  const name = v.trim();
-  if (!name) return toast('Chưa nhập tên đợt', true);
-  if (/[\[\]*?:\/\\]/.test(name)) return toast('Tên không được chứa các ký tự [ ] * ? : / \\', true);
-  if (st.batches.some(b => b.toLowerCase() === name.toLowerCase())) return toast('Tên này đã có, hãy chọn tên khác', true);
-  setBusy('Đang tạo đợt…');
-  try { await api({ action: 'saveBatch', batchName: name, rows: [] }); st.batches.push(name); }
-  catch (e) { setBusy(false); return toast('Không tạo được đợt: ' + e.message, true); }
-  setBusy(false);
-  openBatch(name, true);
-};
-
-/* ---------- Màn hình chi tiết ---------- */
-async function openBatch(name, isNew) {
-  st.name = name; st.rows = []; st.act = null; st.loaded = false; st.dirty = false;
-  history.pushState({ d: 1 }, '');
-  show('detail'); closeKb();
-  $('#dTitle').textContent = name; renderRows();
-  if (isNew) { st.loaded = true; setStatus('Đã tạo ✓', 'ok'); return; }
-  setStatus('Đang tải…', 'busy');
-  try {
-    const j = await api({ action: 'getBatchData', batchName: name });
-    st.rows = (j.rows || []).map(r => ({ date: String(r.date || ''), qty: +r.quantity || 0, unit: UNITS.includes(r.unit) ? r.unit : UNITS[0], price: +r.price || 0 }));
-    st.loaded = true; renderRows(); setStatus('Đã đồng bộ ✓', 'ok');
-  } catch (e) { setStatus('Lỗi tải – chạm để tải lại', 'err'); toast('Không tải được đợt: ' + e.message, true); }
-}
-$('#dStatus').onclick = () => { if (!st.loaded) { history.back(); setTimeout(() => openBatch(st.name), 400); } };
-
-function renderRows() {
-  const box = $('#rows'); box.innerHTML = '';
-  st.rows.forEach((r, i) => {
-    const d = document.createElement('div'); d.className = 'row'; d.dataset.i = i;
-    d.innerHTML = '<div class="c" data-f="date" data-ph="dd/mm"></div><div class="c" data-f="qty" data-ph="0"></div>' +
-      '<select class="c" data-f="unit">' + UNITS.map(u => '<option>' + u + '</option>').join('') + '</select>' +
-      '<div class="c" data-f="price" data-ph="0"></div><button class="rx" aria-label="Xóa hàng">✕</button>';
-    d.querySelector('select').value = r.unit;
-    box.appendChild(d); refreshRow(i);
-  });
-  updateTotals();
-}
-function refreshRow(i) {
-  const row = $('#rows').children[i], r = st.rows[i]; if (!row) return;
-  ['date', 'qty', 'price'].forEach(f => {
-    const c = row.querySelector('[data-f="' + f + '"]');
-    const isAct = st.act && st.act.i === i && st.act.f === f;
-    let t;
-    if (isAct) t = f === 'price' ? fmtBuf(st.buf) : st.buf;
-    else t = f === 'date' ? r.date : f === 'qty' ? (r.qty ? fmt(r.qty, 3) : '') : (r.price ? fmt(r.price, 2) : '');
-    c.textContent = t;
-    c.classList.toggle('act', !!isAct);
-    c.classList.toggle('fresh', !!isAct && st.fresh);
-  });
-}
-function updateTotals() {
-  let q = 0, m = 0;
-  st.rows.forEach(r => { q += r.qty; m += r.qty * r.price; });
-  $('#tQty').textContent = fmt(q, 3); $('#tMoney').textContent = fmt(m, 0) + ' đ';
-  return { q, m };
-}
-
-/* ---------- Nhập liệu bằng bàn phím tùy chỉnh ---------- */
-const KEYS = [['7'], ['8'], ['9'], ['back', '⌫', 'Xóa', 'fn'], ['4'], ['5'], ['6'], ['undo', '↩', 'Hoàn tác', 'fn'],
-  ['1'], ['2'], ['3'], ['/', '/', '', 'fn'], ['0'], [','], ['done', 'Xong', '', 'ok']];
-$('#kbin').innerHTML = KEYS.map(k => '<button class="k ' + (k[3] || '') + '" data-k="' + k[0] + '">' + (k[1] || k[0]) + (k[2] ? '<small>' + k[2] + '</small>' : '') + '</button>').join('');
-$('#kbin').addEventListener('pointerdown', e => {
-  const b = e.target.closest('.k'); if (!b) return;
-  e.preventDefault(); if (navigator.vibrate) navigator.vibrate(6);
-  press(b.dataset.k);
-});
-document.addEventListener('touchstart', () => {}, { passive: true });
-
-function openKb() { $('#kb').classList.add('open'); $('#detail').classList.add('kbo'); setTimeout(scrollActive, 300); }
-function closeKb() { $('#kb').classList.remove('open'); $('#detail').classList.remove('kbo'); }
-function scrollActive() { const c = document.querySelector('.c.act'); if (c) c.scrollIntoView({ block: 'nearest' }); }
-function keyState() {
-  const f = st.act && st.act.f;
-  document.querySelector('[data-k="/"]').classList.toggle('dis', f !== 'date');
-  document.querySelector('[data-k=","]').classList.toggle('dis', f === 'date');
-}
-function activate(i, f) {
-  if (st.act) commit();
-  const r = st.rows[i]; st.act = { i, f };
-  st.orig = f === 'date' ? r.date : (r[f] ? String(r[f]).replace('.', ',') : '');
-  st.buf = st.orig; st.fresh = true;
-  keyState(); refreshRow(i); openKb(); scrollActive();
-}
-function commit() {
-  const a = st.act; if (!a) return;
-  st.act = null; const r = st.rows[a.i];
-  if (r && a.f === 'date') r.date = r.date.replace(/\/+$/, '');
-  refreshRow(a.i);
-}
-function apply() {
-  const { i, f } = st.act, r = st.rows[i];
-  if (f === 'date') r.date = st.buf; else r[f] = num(st.buf);
-  st.dirty = true; refreshRow(i); updateTotals();
-}
-function press(k) {
-  if (k === 'done') { commit(); closeKb(); save(); return; }
-  if (!st.act) return;
-  const f = st.act.f;
-  if (k === 'back') { st.buf = st.buf.slice(0, -1); st.fresh = false; }
-  else if (k === 'undo') { st.buf = st.orig; st.fresh = true; }
-  else {
-    if ((k === '/' && f !== 'date') || (k === ',' && f === 'date')) return;
-    let b = st.fresh ? '' : st.buf;
-    if (k === ',') { if (b.includes(',')) return; if (b === '') b = '0'; }
-    if (k === '/' && (b === '' || b.endsWith('/') || (b.match(/\//g) || []).length >= 2)) return;
-    if (/\d/.test(k) && f !== 'date' && b === '0') b = '';
-    if (b.length >= (f === 'date' ? 10 : 12)) return;
-    st.buf = b + k; st.fresh = false;
-  }
-  apply();
-}
-
-$('#rows').addEventListener('click', e => {
-  const row = e.target.closest('.row'); if (!row) return;
-  const i = +row.dataset.i;
-  if (e.target.closest('.rx')) return delRow(i);
-  const c = e.target.closest('.c[data-f]');
-  if (c && c.tagName !== 'SELECT') activate(i, c.dataset.f);
-});
-$('#rows').addEventListener('focusin', e => {
-  if (e.target.tagName === 'SELECT' && st.act) { commit(); closeKb(); if (st.dirty) save(); }
-});
-$('#rows').addEventListener('change', e => {
-  if (e.target.tagName !== 'SELECT') return;
-  st.rows[+e.target.closest('.row').dataset.i].unit = e.target.value; save();
-});
-
-/* ---------- Thêm / xóa hàng ---------- */
-$('#btnAdd').onclick = () => {
-  if (!st.loaded) return toast('Dữ liệu chưa tải xong', true);
-  commit(); closeKb();
-  const l = st.rows[st.rows.length - 1];
-  st.rows.push(l ? { date: nextDate(l.date), qty: l.qty, unit: l.unit, price: l.price } : { date: today(), qty: 0, unit: UNITS[0], price: 0 });
-  renderRows(); save();
-  requestAnimationFrame(() => { const w = $('#wrap'); w.scrollTop = w.scrollHeight; });
-};
-async function delRow(i) {
-  const r = st.rows[i];
-  const ok = await dialog({ title: 'Xóa hàng này?', msg: 'Hàng ngày ' + (r.date || '(chưa có ngày)') + ' sẽ bị xóa.', ok: 'Xóa', danger: true });
-  if (!ok) return;
-  st.act = null; closeKb(); st.rows.splice(i, 1); renderRows(); save();
-}
-$('#btnSave').onclick = () => { commit(); closeKb(); save(true); };
-
-/* ---------- Lưu lên Google Sheets ---------- */
-async function save(manual) {
-  if (!st.loaded) { if (manual) toast('Dữ liệu chưa tải xong, chưa thể lưu', true); return; }
-  if (st.saving) { st.pending = true; return; }
-  st.saving = true; st.dirty = false; setStatus('Đang lưu…', 'busy');
-  const rows = st.rows.map(r => ({ date: r.date, quantity: r.qty, unit: r.unit, price: r.price }));
-  try {
-    await api({ action: 'saveBatch', batchName: st.name, rows });
-    setStatus('Đã lưu ✓', 'ok'); if (manual) toast('Đã lưu lên Google Sheets');
-  } catch (e) {
-    st.dirty = true; setStatus('Chưa lưu được – bấm Lưu', 'err'); toast('Lỗi lưu: ' + e.message, true);
-  } finally {
-    st.saving = false;
-    if (st.pending) { st.pending = false; save(); }
-  }
-}
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !$('#detail').classList.contains('hidden') && st.loaded) { commit(); if (st.dirty) save(); }
-});
-
-/* ---------- Quay lại ---------- */
-$('#btnBack').onclick = () => history.back();
-addEventListener('popstate', async () => {
-  if ($('#detail').classList.contains('hidden')) return;
-  commit(); closeKb(); if (st.dirty) save();
-  show('home');
-  if (st.saving) { setBusy('Đang lưu dữ liệu…'); while (st.saving) await sleep(120); }
-  st.loaded = false; loadBatches();
-});
-
-/* ---------- Xuất ảnh ---------- */
-$('#btnExport').onclick = async () => {
-  if (!st.loaded) return toast('Dữ liệu chưa tải xong', true);
-  commit(); closeKb();
-  setBusy('Đang tạo ảnh…');
-  const { q, m } = updateTotals();
-  const d = new Date();
-  const tpl = document.createElement('div'); tpl.className = 'xp';
-  tpl.innerHTML = '<h2>' + esc(st.name) + '</h2><div class="s">Ngày xuất: ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + '</div>' +
-    '<table><thead><tr><th>Ngày</th><th>Số lượng</th><th>Đơn vị</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>' +
-    st.rows.map(r => '<tr><td>' + esc(r.date) + '</td><td>' + fmt(r.qty, 3) + '</td><td>' + esc(r.unit) + '</td><td>' + fmt(r.price, 2) + '</td><td class="r">' + fmt(r.qty * r.price, 0) + '</td></tr>').join('') +
-    '</tbody><tfoot><tr><td>TỔNG CỘNG</td><td>' + fmt(q, 3) + '</td><td></td><td></td><td class="r">' + fmt(m, 0) + ' đ</td></tr></tfoot></table>';
-  document.body.appendChild(tpl);
-  try {
-    const cv = await html2canvas(tpl, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
-    const fname = st.name.replace(/[\\/:*?"<>|]+/g, '-') + '.png';
-    const file = new File([blob], fname, { type: 'image/png' });
-    setBusy(false);
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: st.name }); return; }
-      catch (e) { if (e.name === 'AbortError') return; }
+    function parseNumeric(value) {
+      if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+      let normalized = String(value ?? '').trim().replace(/\s/g, '');
+      if (!normalized) return 0;
+      if (normalized.includes(',') && normalized.includes('.')) {
+        // Dạng Việt Nam: 1.234,5 -> 1234.5
+        normalized = normalized.replace(/\./g, '').replace(',', '.');
+      } else if (normalized.includes(',')) {
+        normalized = normalized.replace(',', '.');
+      } else if ((normalized.match(/\./g) || []).length > 1) {
+        // Nhiều dấu chấm thường là dấu phân tách hàng nghìn.
+        normalized = normalized.replace(/\./g, '');
+      }
+      const number = Number(normalized);
+      return Number.isFinite(number) ? number : 0;
     }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = fname;
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    toast('Đã tải ảnh về máy');
-  } catch (e) { toast('Không tạo được ảnh (cần có mạng): ' + e.message, true); }
-  finally { tpl.remove(); setBusy(false); }
-};
 
-/* ---------- PWA: biểu tượng & manifest tạo động ---------- */
-(function () {
-  const icon = s => {
-    const c = document.createElement('canvas'); c.width = c.height = s;
-    const x = c.getContext('2d'); x.fillStyle = '#2563EB'; x.fillRect(0, 0, s, s);
-    x.fillStyle = '#fff'; x.font = 'bold ' + s * 0.46 + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('ĐP', s / 2, s * 0.54); return c.toDataURL('image/png');
-  };
-  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = icon(180); document.head.appendChild(l);
-  try {
-    const mf = { name: 'Sổ Tính Tiền Đậu Phụ', short_name: 'Tính Tiền Đậu', display: 'standalone', orientation: 'portrait',
-      start_url: location.href.split('#')[0], background_color: '#F1F5F9', theme_color: '#2563EB',
-      icons: [{ src: icon(192), sizes: '192x192', type: 'image/png' }, { src: icon(512), sizes: '512x512', type: 'image/png' }] };
-    const k = document.createElement('link'); k.rel = 'manifest';
-    k.href = URL.createObjectURL(new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' })); document.head.appendChild(k);
-  } catch (e) {}
-})();
+    function formatNumber(value, maxDecimals = 3) {
+      const number = Number.isFinite(Number(value)) ? Number(value) : 0;
+      return new Intl.NumberFormat('vi-VN', {
+        maximumFractionDigits: maxDecimals,
+        minimumFractionDigits: 0
+      }).format(number);
+    }
 
-loadBatches();
-</script>
+    // Chuỗi trong bàn phím dùng dấu phẩy thập phân; dấu chấm phân tách nghìn chỉ để hiển thị.
+    function formatEditingBuffer(value) {
+      const text = String(value ?? '');
+      const parts = text.split(',');
+      const integerPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return parts.length > 1 ? integerPart + ',' + parts.slice(1).join(',') : integerPart;
+    }
+
+    function todayString() {
+      const now = new Date();
+      return `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}`;
+    }
+
+    function nextDateString(value) {
+      const match = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?\s*$/.exec(String(value || ''));
+      if (!match) return todayString();
+      let year = match[3] ? Number(match[3]) : new Date().getFullYear();
+      if (match[3] && match[3].length === 2) year += 2000;
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      const candidate = new Date(year, month - 1, day);
+      if (candidate.getFullYear() !== year || candidate.getMonth() !== month - 1 || candidate.getDate() !== day) return todayString();
+      candidate.setDate(candidate.getDate() + 1);
+      let result = `${pad2(candidate.getDate())}/${pad2(candidate.getMonth() + 1)}`;
+      if (match[3]) result += `/${match[3].length === 2 ? String(candidate.getFullYear()).slice(-2) : candidate.getFullYear()}`;
+      return result;
+    }
+
+    function isValidDateInput(value) {
+      if (!value) return true;
+      const match = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(value);
+      if (!match) return false;
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      let year = match[3] ? Number(match[3]) : new Date().getFullYear();
+      if (match[3] && match[3].length === 2) year += 2000;
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const element = $('#toast');
+      element.textContent = message;
+      element.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { element.className = 'toast'; }, isError ? 4500 : 2400);
+    }
+
+    function setBusy(message = '') {
+      $('#busyOverlay').classList.toggle('show', Boolean(message));
+      $('#busyText').textContent = message;
+    }
+
+    function setStatus(message, type = '') {
+      const status = $('#detailStatus');
+      status.textContent = message;
+      status.className = 'status' + (type ? ` ${type}` : '');
+    }
+
+    function showScreen(screenName) {
+      $('#home').classList.toggle('hidden', screenName !== 'home');
+      $('#detail').classList.toggle('hidden', screenName !== 'detail');
+      state.detailOpen = screenName === 'detail';
+    }
+
+    function openDialog({ title, message = '', inputValue = null, confirmText = 'OK', danger = false }) {
+      return new Promise(resolve => {
+        const modal = $('#modal');
+        modal.innerHTML = `
+          <div class="modal-card">
+            <h2 id="modalTitle"></h2><p id="modalMessage"></p>
+            ${inputValue !== null ? '<input id="modalInput" type="text" maxlength="70" autocomplete="off" enterkeyhint="done">' : ''}
+            <div class="modal-actions">
+              <button type="button" class="modal-cancel" id="modalCancel">Hủy</button>
+              <button type="button" class="modal-confirm${danger ? ' danger' : ''}" id="modalConfirm"></button>
+            </div>
+          </div>`;
+        $('#modalTitle', modal).textContent = title;
+        $('#modalMessage', modal).textContent = message;
+        $('#modalConfirm', modal).textContent = confirmText;
+        const input = $('#modalInput', modal);
+        if (input) input.value = inputValue;
+        const onBackdrop = event => { if (event.target === modal) close(null); };
+        const close = result => {
+          modal.removeEventListener('click', onBackdrop);
+          modal.classList.remove('show');
+          modal.innerHTML = '';
+          resolve(result);
+        };
+        $('#modalCancel', modal).addEventListener('click', () => close(null), { once: true });
+        $('#modalConfirm', modal).addEventListener('click', () => close(input ? input.value : true), { once: true });
+        if (input) {
+          input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') { event.preventDefault(); close(input.value); }
+            if (event.key === 'Escape') close(null);
+          });
+        }
+        modal.addEventListener('click', onBackdrop);
+        modal.classList.add('show');
+        if (input) setTimeout(() => input.focus(), 40);
+      });
+    }
+
+    /* ---------------- API Google Apps Script ----------------
+       Hợp đồng hiện được giữ theo file người dùng gửi:
+       getBatches -> { success, batches: ["Tên đợt"] }
+       getBatchData -> { success, rows: [{date, quantity, unit, price}] }
+       saveBatch/deleteBatch nhận batchName; saveBatch nhận thêm rows.
+    */
+    async function callApi(payload) {
+      const readAction = payload.action === 'getBatches' || payload.action === 'getBatchData';
+      let response;
+      if (readAction) {
+        const query = new URLSearchParams();
+        Object.entries(payload).forEach(([key, value]) => query.set(key, String(value)));
+        response = await fetch(`${API_URL}?${query.toString()}`, {
+          method: 'GET', cache: 'no-store', redirect: 'follow', mode: 'cors'
+        });
+      } else {
+        // text/plain giúp tránh preflight OPTIONS trong phần lớn cấu hình Apps Script.
+        response = await fetch(API_URL, {
+          method: 'POST', cache: 'no-store', redirect: 'follow', mode: 'cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      }
+      const raw = await response.text();
+      let result;
+      try { result = JSON.parse(raw); }
+      catch (_) {
+        throw new Error(response.ok
+          ? 'Máy chủ không trả JSON. Hãy kiểm tra quyền triển khai Web App của Apps Script.'
+          : `Máy chủ phản hồi HTTP ${response.status}.`);
+      }
+      if (!response.ok) throw new Error(`Máy chủ phản hồi HTTP ${response.status}.`);
+      if (result?.success === false || result?.ok === false || result?.error) {
+        throw new Error(result.error || result.message || 'Apps Script báo thao tác thất bại.');
+      }
+      return result;
+    }
+
+    function unwrapData(result) {
+      return result?.data && typeof result.data === 'object' ? result.data : result;
+    }
+
+    function getBatchName(item) {
+      if (typeof item === 'string') return item;
+      return String(item?.batchName ?? item?.name ?? item?.title ?? '');
+    }
+
+    function normalizeRows(rawRows) {
+      if (!Array.isArray(rawRows)) return [];
+      return rawRows.map(row => ({
+        date: String(row?.date ?? row?.day ?? ''),
+        qty: parseNumeric(row?.quantity ?? row?.qty ?? 0),
+        unit: UNITS.includes(row?.unit) ? row.unit : UNITS[0],
+        price: parseNumeric(row?.price ?? row?.unitPrice ?? 0)
+      }));
+    }
+
+    /* ---------------- Danh sách đợt ---------------- */
+    async function loadBatches() {
+      $('#homeSub').textContent = 'Đang tải danh sách…';
+      $('#btnRefresh').disabled = true;
+      try {
+        const result = unwrapData(await callApi({ action: 'getBatches' }));
+        const batchValues = Array.isArray(result?.batches) ? result.batches
+          : Array.isArray(result?.data) ? result.data
+          : Array.isArray(result) ? result : [];
+        state.batches = batchValues.map(getBatchName).filter(Boolean);
+        renderBatchList();
+      } catch (error) {
+        renderBatchList();
+        $('#homeSub').textContent = 'Chưa tải được dữ liệu';
+        showToast(`Không tải được danh sách: ${error.message}`, true);
+      } finally {
+        $('#btnRefresh').disabled = false;
+      }
+    }
+
+    function renderBatchList() {
+      const list = $('#batchList');
+      list.innerHTML = '';
+      $('#homeSub').textContent = state.batches.length ? `${state.batches.length} đợt đã lưu` : 'Quản lý các đợt lấy hàng';
+      if (!state.batches.length) {
+        list.innerHTML = '<div class="empty-state">Chưa có đợt nào.<br>Nhấn nút <strong>+</strong> bên dưới để tạo đợt mới.</div>';
+        return;
+      }
+      state.batches.forEach(name => {
+        const card = document.createElement('article');
+        card.className = 'batch-card';
+        const open = document.createElement('button');
+        open.type = 'button'; open.className = 'batch-open'; open.textContent = name;
+        open.addEventListener('click', () => openBatch(name));
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'batch-delete'; remove.textContent = '🗑';
+        remove.setAttribute('aria-label', `Xóa ${name}`);
+        remove.addEventListener('click', () => deleteBatch(name));
+        card.append(open, remove);
+        list.appendChild(card);
+      });
+    }
+
+    async function createBatch() {
+      const input = await openDialog({
+        title: 'Tạo đợt mới', message: 'Nhập tên gợi nhớ, ví dụ: Đợt 1 - Tháng 11', inputValue: '', confirmText: 'Tạo'
+      });
+      if (input === null) return;
+      const name = String(input).trim();
+      if (!name) return showToast('Bạn chưa nhập tên đợt.', true);
+      if (/[\[\]*?:/\\]/.test(name)) return showToast('Tên đợt không được chứa: [ ] * ? : / \\', true);
+      if (state.batches.some(existing => existing.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi'))) {
+        return showToast('Tên đợt này đã tồn tại.', true);
+      }
+      setBusy('Đang tạo đợt…');
+      try {
+        await callApi({ action: 'saveBatch', batchName: name, rows: [] });
+        state.batches.unshift(name);
+        renderBatchList();
+        await openBatch(name, true);
+      } catch (error) {
+        showToast(`Không tạo được đợt: ${error.message}`, true);
+      } finally { setBusy(); }
+    }
+
+    async function deleteBatch(name) {
+      const confirmed = await openDialog({
+        title: 'Xóa đợt này?', message: `“${name}” sẽ bị xóa khỏi Google Sheets và không thể khôi phục.`,
+        confirmText: 'Xóa', danger: true
+      });
+      if (!confirmed) return;
+      setBusy('Đang xóa đợt…');
+      try {
+        await callApi({ action: 'deleteBatch', batchName: name });
+        state.batches = state.batches.filter(item => item !== name);
+        renderBatchList();
+        showToast('Đã xóa đợt.');
+      } catch (error) { showToast(`Không xóa được đợt: ${error.message}`, true); }
+      finally { setBusy(); }
+    }
+
+    /* ---------------- Chi tiết đợt ---------------- */
+    async function openBatch(name, justCreated = false) {
+      state.loadToken += 1;
+      const token = state.loadToken;
+      state.batchName = name;
+      state.rows = [];
+      state.active = null;
+      state.buffer = '';
+      state.original = '';
+      state.fresh = false;
+      state.loaded = Boolean(justCreated);
+      state.dirty = false;
+      state.revision = 0;
+      state.saveQueued = false;
+      closeKeyboard();
+      $('#detailTitle').textContent = name;
+      renderRows();
+      showScreen('detail');
+      if (justCreated) {
+        setStatus('Đã tạo · sẵn sàng nhập', 'ok');
+        return;
+      }
+      setStatus('Đang tải dữ liệu…', 'busy');
+      try {
+        const result = unwrapData(await callApi({ action: 'getBatchData', batchName: name }));
+        if (token !== state.loadToken || state.batchName !== name) return;
+        const rows = Array.isArray(result?.rows) ? result.rows
+          : Array.isArray(result?.data) ? result.data
+          : Array.isArray(result) ? result : [];
+        state.rows = normalizeRows(rows);
+        state.loaded = true;
+        renderRows();
+        setStatus('Đã đồng bộ ✓', 'ok');
+      } catch (error) {
+        if (token !== state.loadToken) return;
+        state.loaded = false;
+        setStatus('Lỗi tải · chạm để thử lại', 'error');
+        showToast(`Không tải được dữ liệu đợt: ${error.message}`, true);
+      }
+    }
+
+    $('#detailStatus').addEventListener('click', () => {
+      if (!state.loaded && state.batchName) openBatch(state.batchName, false);
+    });
+
+    function renderRows() {
+      const container = $('#dataRows');
+      container.innerHTML = '';
+      state.rows.forEach((row, index) => {
+        const element = document.createElement('div');
+        element.className = 'data-row';
+        element.dataset.index = String(index);
+        element.innerHTML = `
+          <div class="cell" data-field="date" data-placeholder="dd/mm" role="button" tabindex="0" aria-label="Ngày tháng, hàng ${index + 1}"></div>
+          <div class="cell" data-field="qty" data-placeholder="0" role="button" tabindex="0" aria-label="Số lượng, hàng ${index + 1}"></div>
+          <select class="cell" data-field="unit" aria-label="Đơn vị, hàng ${index + 1}">${UNITS.map(unit => `<option value="${escapeHTML(unit)}">${escapeHTML(unit)}</option>`).join('')}</select>
+          <div class="cell" data-field="price" data-placeholder="0" role="button" tabindex="0" aria-label="Đơn giá, hàng ${index + 1}"></div>
+          <button type="button" class="delete-row" aria-label="Xóa hàng ${index + 1}">×</button>`;
+        $('select', element).value = row.unit;
+        container.appendChild(element);
+        refreshRow(index);
+      });
+      updateTotals();
+    }
+
+    function refreshRow(index) {
+      const element = $('#dataRows').children[index];
+      const row = state.rows[index];
+      if (!element || !row) return;
+      ['date', 'qty', 'price'].forEach(field => {
+        const cell = $(`[data-field="${field}"]`, element);
+        const isActive = state.active?.index === index && state.active?.field === field;
+        let display = '';
+        if (isActive) display = field === 'date' ? state.buffer : formatEditingBuffer(state.buffer);
+        else if (field === 'date') display = row.date;
+        else if (field === 'qty') display = row.qty ? formatNumber(row.qty, 3) : '';
+        else display = row.price ? formatNumber(row.price, 2) : '';
+        cell.textContent = display;
+        cell.classList.toggle('empty', !display);
+        cell.classList.toggle('active', Boolean(isActive));
+        cell.classList.toggle('fresh', Boolean(isActive && state.fresh));
+      });
+    }
+
+    function calculateTotals() {
+      let quantity = 0;
+      let money = 0;
+      state.rows.forEach(row => { quantity += row.qty; money += row.qty * row.price; });
+      return { quantity, money };
+    }
+
+    function updateTotals() {
+      const totals = calculateTotals();
+      $('#totalQty').textContent = formatNumber(totals.quantity, 3);
+      $('#totalMoney').textContent = `${formatNumber(totals.money, 0)} đ`;
+      return totals;
+    }
+
+    function markDirty() {
+      state.dirty = true;
+      state.revision += 1;
+      setStatus('Có thay đổi chưa lưu', 'busy');
+    }
+
+    /* ---------------- Bàn phím ảo ---------------- */
+    const KEY_LAYOUT = [
+      { key: '7', label: '7' }, { key: '8', label: '8' }, { key: '9', label: '9' }, { key: 'back', label: '⌫', note: 'Xóa', type: 'function' },
+      { key: '4', label: '4' }, { key: '5', label: '5' }, { key: '6', label: '6' }, { key: 'undo', label: '↩', note: 'Hoàn tác', type: 'function' },
+      { key: '1', label: '1' }, { key: '2', label: '2' }, { key: '3', label: '3' }, { key: '/', label: '/', type: 'function' },
+      { key: '0', label: '0' }, { key: ',', label: ',' }, { key: 'done', label: 'Xong', type: 'done' }
+    ];
+
+    function buildKeyboard() {
+      $('#keyboardGrid').innerHTML = KEY_LAYOUT.map(item => `
+        <button type="button" class="key${item.type ? ` ${item.type}` : ''}" data-key="${item.key}">
+          ${item.label}${item.note ? `<small>${item.note}</small>` : ''}
+        </button>`).join('');
+      $('#keyboardGrid').addEventListener('pointerdown', event => {
+        const button = event.target.closest('[data-key]');
+        if (!button) return;
+        event.preventDefault();
+        if (navigator.vibrate) navigator.vibrate(5);
+        handleKey(button.dataset.key);
+      });
+    }
+
+    function openKeyboard() {
+      $('#keyboard').classList.add('open');
+      $('#detail').classList.add('keyboard-open');
+      requestAnimationFrame(() => scrollActiveIntoView());
+    }
+
+    function closeKeyboard() {
+      $('#keyboard').classList.remove('open');
+      $('#detail').classList.remove('keyboard-open');
+    }
+
+    function scrollActiveIntoView() {
+      const activeCell = $('.cell.active');
+      const scroller = $('#tableWrap');
+      if (!activeCell || !scroller) return;
+      const cellRect = activeCell.getBoundingClientRect();
+      const scrollRect = scroller.getBoundingClientRect();
+      if (cellRect.bottom > scrollRect.bottom - 8) scroller.scrollTop += cellRect.bottom - scrollRect.bottom + 16;
+      else if (cellRect.top < scrollRect.top + 55) scroller.scrollTop -= scrollRect.top + 55 - cellRect.top;
+    }
+
+    function refreshKeyboardKeys() {
+      const isDate = state.active?.field === 'date';
+      $('[data-key="/"]')?.classList.toggle('disabled', !isDate);
+      $('[data-key=","]')?.classList.toggle('disabled', isDate);
+    }
+
+    function activateCell(index, field) {
+      const row = state.rows[index];
+      if (!row || !['date', 'qty', 'price'].includes(field)) return;
+      if (state.active?.index === index && state.active?.field === field) {
+        openKeyboard();
+        return;
+      }
+      state.active = { index, field };
+      if (field === 'date') state.original = row.date || '';
+      else {
+        const value = row[field];
+        state.original = value ? String(value).replace('.', ',') : '';
+      }
+      state.buffer = state.original;
+      state.fresh = true;
+      refreshKeyboardKeys();
+      refreshRow(index);
+      openKeyboard();
+    }
+
+    function commitActiveCell() {
+      if (!state.active) return;
+      const { index, field } = state.active;
+      if (field === 'date' && state.rows[index]) state.rows[index].date = String(state.rows[index].date || '').replace(/\/+$/, '');
+      state.active = null;
+      state.fresh = false;
+      refreshRow(index);
+    }
+
+    function applyKeyboardBuffer() {
+      if (!state.active) return;
+      const { index, field } = state.active;
+      const row = state.rows[index];
+      if (!row) return;
+      if (field === 'date') row.date = state.buffer;
+      else row[field] = parseNumeric(state.buffer);
+      markDirty();
+      refreshRow(index);
+      updateTotals();
+    }
+
+    function handleKey(key) {
+      if (key === 'done') {
+        if (!state.active) { closeKeyboard(); return; }
+        if (state.active.field === 'date' && !isValidDateInput(state.buffer.trim())) {
+          showToast('Ngày chưa hợp lệ. Hãy nhập theo dạng dd/mm hoặc dd/mm/yyyy.', true);
+          return;
+        }
+        commitActiveCell();
+        closeKeyboard();
+        saveBatchData();
+        return;
+      }
+      if (!state.active) return;
+      const field = state.active.field;
+      let next = state.buffer;
+      if (key === 'back') {
+        next = next.slice(0, -1);
+        state.fresh = false;
+      } else if (key === 'undo') {
+        next = state.original;
+        state.fresh = true;
+      } else {
+        if ((key === '/' && field !== 'date') || (key === ',' && field === 'date')) return;
+        if (state.fresh) next = '';
+        if (key === ',') {
+          if (next.includes(',')) return;
+          if (!next) next = '0';
+        }
+        if (key === '/') {
+          const slashCount = (next.match(/\//g) || []).length;
+          if (!next || next.endsWith('/') || slashCount >= 2) return;
+        }
+        if (/^\d$/.test(key) && field !== 'date' && next === '0') next = '';
+        if (next.length >= (field === 'date' ? 10 : 14)) return;
+        next += key;
+        state.fresh = false;
+      }
+      state.buffer = next;
+      applyKeyboardBuffer();
+    }
+
+    $('#dataRows').addEventListener('click', event => {
+      const rowElement = event.target.closest('.data-row');
+      if (!rowElement) return;
+      const index = Number(rowElement.dataset.index);
+      if (event.target.closest('.delete-row')) { deleteRow(index); return; }
+      const cell = event.target.closest('.cell[data-field]');
+      if (cell && cell.tagName !== 'SELECT') activateCell(index, cell.dataset.field);
+    });
+
+    $('#dataRows').addEventListener('keydown', event => {
+      const cell = event.target.closest('.cell[role="button"]');
+      if (!cell || !['Enter', ' '].includes(event.key)) return;
+      event.preventDefault();
+      const rowElement = cell.closest('.data-row');
+      activateCell(Number(rowElement.dataset.index), cell.dataset.field);
+    });
+
+    $('#dataRows').addEventListener('focusin', event => {
+      if (event.target.matches('select[data-field="unit"]') && state.active) {
+        commitActiveCell();
+        closeKeyboard();
+      }
+    });
+
+    $('#dataRows').addEventListener('change', event => {
+      const select = event.target.closest('select[data-field="unit"]');
+      if (!select) return;
+      const rowElement = select.closest('.data-row');
+      const row = state.rows[Number(rowElement.dataset.index)];
+      if (!row || !UNITS.includes(select.value)) return;
+      row.unit = select.value;
+      markDirty();
+      saveBatchData();
+    });
+
+    /* ---------------- Thêm / xóa dòng ---------------- */
+    $('#btnAddRow').addEventListener('click', () => {
+      if (!state.loaded) return showToast('Dữ liệu chưa tải xong, chưa thể thêm hàng.', true);
+      commitActiveCell();
+      closeKeyboard();
+      const previous = state.rows[state.rows.length - 1];
+      const newRow = previous ? {
+        date: nextDateString(previous.date), qty: previous.qty, unit: previous.unit, price: previous.price
+      } : { date: todayString(), qty: 0, unit: UNITS[0], price: 0 };
+      state.rows.push(newRow);
+      markDirty();
+      renderRows();
+      saveBatchData();
+      requestAnimationFrame(() => {
+        const wrapper = $('#tableWrap');
+        wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
+      });
+    });
+
+    async function deleteRow(index) {
+      const row = state.rows[index];
+      if (!row) return;
+      const confirmed = await openDialog({
+        title: 'Xóa hàng này?',
+        message: `Xóa dòng ngày ${row.date || '(chưa nhập ngày)'} khỏi đợt hiện tại?`,
+        confirmText: 'Xóa', danger: true
+      });
+      if (!confirmed) return;
+      if (state.active?.index === index) {
+        state.active = null; state.buffer = ''; closeKeyboard();
+      } else if (state.active?.index > index) {
+        state.active.index -= 1;
+      }
+      state.rows.splice(index, 1);
+      markDirty();
+      renderRows();
+      saveBatchData();
+    }
+
+    /* ---------------- Lưu có xếp hàng, không ghi đè dữ liệu mới ---------------- */
+    async function saveBatchData(manual = false) {
+      if (!state.loaded) {
+        if (manual) showToast('Dữ liệu chưa tải xong, chưa thể lưu.', true);
+        return;
+      }
+      state.saveQueued = true;
+      state.manualQueued = state.manualQueued || manual;
+      if (state.saving) return;
+
+      state.saving = true;
+      try {
+        while (state.saveQueued) {
+          state.saveQueued = false;
+          const showManualToast = state.manualQueued;
+          state.manualQueued = false;
+          const requestRevision = state.revision;
+          const batchName = state.batchName;
+          const rowsSnapshot = state.rows.map(row => ({
+            date: row.date,
+            quantity: Number(row.qty) || 0,
+            unit: row.unit,
+            price: Number(row.price) || 0
+          }));
+          setStatus('Đang lưu lên Google Sheets…', 'busy');
+          try {
+            await callApi({ action: 'saveBatch', batchName, rows: rowsSnapshot });
+            if (requestRevision === state.revision && batchName === state.batchName) {
+              state.dirty = false;
+              setStatus('Đã lưu ✓', 'ok');
+            } else {
+              state.dirty = true;
+              state.saveQueued = true;
+            }
+            if (showManualToast) showToast('Đã lưu lên Google Sheets.');
+          } catch (error) {
+            state.dirty = true;
+            setStatus('Lưu chưa thành công · nhấn Lưu để thử lại', 'error');
+            showToast(`Lỗi lưu dữ liệu: ${error.message}`, true);
+            state.saveQueued = false;
+            break;
+          }
+        }
+      } finally {
+        state.saving = false;
+      }
+    }
+
+    $('#btnSave').addEventListener('click', () => {
+      if (state.active?.field === 'date' && !isValidDateInput(state.buffer.trim())) {
+        showToast('Ngày chưa hợp lệ. Hãy kiểm tra lại trước khi lưu.', true);
+        return;
+      }
+      commitActiveCell();
+      closeKeyboard();
+      saveBatchData(true);
+    });
+
+    /* ---------------- Quay lại / vòng đời trang ---------------- */
+    async function returnHome() {
+      if (state.active?.field === 'date' && !isValidDateInput(state.buffer.trim())) {
+        showToast('Ngày đang nhập chưa hợp lệ. Hãy sửa ngày trước khi trở về.', true);
+        return;
+      }
+      commitActiveCell();
+      closeKeyboard();
+      // Chờ request đang chạy kết thúc để không trộn dữ liệu của hai đợt.
+      if (state.dirty || state.saving) {
+        setBusy('Đang hoàn tất đồng bộ…');
+        if (state.dirty) saveBatchData();
+        while (state.saving) await delay(40);
+        setBusy();
+      }
+      showScreen('home');
+      loadBatches();
+    }
+
+    $('#btnBack').addEventListener('click', () => { returnHome(); });
+    $('#btnRefresh').addEventListener('click', loadBatches);
+    $('#btnCreate').addEventListener('click', createBatch);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.detailOpen && state.loaded) {
+        if (state.active?.field === 'date' && !isValidDateInput(state.buffer.trim())) return;
+        commitActiveCell();
+        closeKeyboard();
+        if (state.dirty) saveBatchData();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (state.detailOpen && state.loaded && state.dirty) saveBatchData();
+      else if (!state.detailOpen) loadBatches();
+    });
+
+    /* ---------------- Xuất ảnh toàn bộ bảng ---------------- */
+    async function exportImage() {
+      if (!state.loaded) return showToast('Dữ liệu chưa tải xong, chưa thể xuất ảnh.', true);
+      if (state.active?.field === 'date' && !isValidDateInput(state.buffer.trim())) {
+        return showToast('Ngày đang nhập chưa hợp lệ. Hãy sửa ngày trước khi xuất ảnh.', true);
+      }
+      commitActiveCell();
+      closeKeyboard();
+      updateTotals();
+      if (typeof window.html2canvas !== 'function') {
+        showToast('Không tải được thư viện xuất ảnh. Hãy kiểm tra kết nối mạng.', true);
+        return;
+      }
+      setBusy('Đang tạo ảnh…');
+      const currentDate = new Date();
+      const totals = calculateTotals();
+      const sheet = document.createElement('section');
+      sheet.className = 'export-sheet';
+      const rowMarkup = state.rows.map(row => `
+        <tr>
+          <td>${escapeHTML(row.date)}</td>
+          <td>${escapeHTML(formatNumber(row.qty, 3))}</td>
+          <td>${escapeHTML(row.unit)}</td>
+          <td>${escapeHTML(formatNumber(row.price, 2))}</td>
+          <td class="money">${escapeHTML(formatNumber(row.qty * row.price, 0))}</td>
+        </tr>`).join('');
+      sheet.innerHTML = `
+        <h2>${escapeHTML(state.batchName)}</h2>
+        <div class="export-date">Ngày xuất: ${pad2(currentDate.getDate())}/${pad2(currentDate.getMonth() + 1)}/${currentDate.getFullYear()}</div>
+        <table>
+          <thead><tr><th style="width:15%">Ngày</th><th style="width:16%">Số lượng</th><th style="width:20%">Đơn vị</th><th style="width:20%">Đơn giá</th><th style="width:29%">Thành tiền</th></tr></thead>
+          <tbody>${rowMarkup || '<tr><td colspan="5">Chưa có dữ liệu</td></tr>'}</tbody>
+          <tfoot><tr><td><strong>TỔNG CỘNG</strong></td><td>${escapeHTML(formatNumber(totals.quantity, 3))}</td><td></td><td></td><td class="money">${escapeHTML(formatNumber(totals.money, 0))} đ</td></tr></tfoot>
+        </table>`;
+      document.body.appendChild(sheet);
+      try {
+        // Chờ trình duyệt dàn trang để html2canvas lấy đủ tất cả dòng, không phụ thuộc vùng cuộn.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const canvas = await html2canvas(sheet, {
+          scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)),
+          backgroundColor: '#FFFFFF', useCORS: true, logging: false,
+          width: sheet.scrollWidth, height: sheet.scrollHeight, windowWidth: Math.max(window.innerWidth, sheet.scrollWidth),
+          windowHeight: Math.max(window.innerHeight, sheet.scrollHeight)
+        });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Trình duyệt không tạo được tệp PNG.');
+        const safeName = state.batchName.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'so-tinh-tien-dau-phu';
+        const fileName = `${safeName}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        setBusy();
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: state.batchName, text: `Sổ tính tiền đậu phụ - ${state.batchName}` });
+            showToast('Đã mở bảng chia sẻ.');
+            return;
+          } catch (shareError) {
+            if (shareError?.name === 'AbortError') return;
+            // Tiếp tục tải tệp nếu chia sẻ không được hỗ trợ hoặc bị lỗi.
+          }
+        }
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = objectUrl; anchor.download = fileName;
+        document.body.appendChild(anchor); anchor.click(); anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
+        showToast('Đã tải ảnh PNG về thiết bị.');
+      } catch (error) {
+        showToast(`Không xuất được ảnh: ${error.message}`, true);
+      } finally {
+        sheet.remove();
+        setBusy();
+      }
+    }
+
+    $('#btnExport').addEventListener('click', exportImage);
+
+    /* ---------------- PWA metadata / icon ----------------
+       Manifest được tạo động để vẫn giữ ứng dụng trong một file HTML duy nhất.
+    */
+    function createPwaAssets() {
+      const makeIcon = size => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#2563EB'; context.fillRect(0, 0, size, size);
+        context.fillStyle = '#FFFFFF'; context.font = `800 ${Math.round(size * .42)}px Arial`;
+        context.textAlign = 'center'; context.textBaseline = 'middle';
+        context.fillText('ĐP', size / 2, size * .53);
+        return canvas.toDataURL('image/png');
+      };
+      const icon180 = makeIcon(180);
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon'; appleIcon.href = icon180; document.head.appendChild(appleIcon);
+      try {
+        const manifest = {
+          id: location.pathname,
+          name: 'Sổ Tính Tiền Đậu Phụ', short_name: 'Tính Tiền Đậu',
+          description: 'Sổ ghi chép số lượng và tiền đậu phụ theo từng đợt.',
+          start_url: location.href.split('#')[0], scope: location.href.split('#')[0].replace(/[^/]*$/, ''),
+          display: 'standalone', orientation: 'portrait', background_color: '#F1F5F9', theme_color: '#2563EB',
+          icons: [
+            { src: makeIcon(192), sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: makeIcon(512), sizes: '512x512', type: 'image/png', purpose: 'any' }
+          ]
+        };
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        document.head.appendChild(manifestLink);
+      } catch (error) {
+        console.warn('Không tạo được PWA manifest:', error);
+      }
+    }
+
+    buildKeyboard();
+    createPwaAssets();
+    renderBatchList();
+    loadBatches();
+  })();
+  </script>
 </body>
 </html>
