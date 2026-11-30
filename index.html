@@ -104,6 +104,8 @@
       vertical-align: top; cursor: pointer;
     }
     #detailTitle::after { content: '✎'; position: absolute; right: 0; top: 4px; color: var(--muted); font-size: 14px; font-weight: 400; }
+    #detail.is-template #detailTitle { cursor: default; }
+    #detail.is-template #detailTitle::after { display: none; }
     .status {
       display: block; width: 100%; min-height: 16px; margin-top: 2px; padding: 0; overflow: hidden;
       border: 0; background: transparent; color: var(--muted); font-size: 11px;
@@ -558,9 +560,7 @@
         card.className = 'batch-card';
         const open = document.createElement('button');
         open.type = 'button'; open.className = 'batch-open'; open.textContent = name;
-        open.addEventListener('click', () => template
-          ? showToast('Đây là trang mẫu, chỉ chỉnh trực tiếp trong Google Sheets.')
-          : openBatch(name));
+        open.addEventListener('click', () => openBatch(name));
         card.append(open);
         if (!template) {
           const remove = document.createElement('button');
@@ -641,6 +641,7 @@
       state.loadToken += 1;
       const token = state.loadToken;
       state.batchName = name;
+      $('#detail').classList.toggle('is-template', isTemplate(name));
       state.rows = [];
       state.active = null;
       state.buffer = '';
@@ -682,6 +683,7 @@
     });
 
     async function renameCurrentBatch() {
+      if (isTemplate(state.batchName)) return showToast('Trang mẫu không đổi tên được.', true);
       if (!state.loaded) return showToast('Dữ liệu chưa tải xong, chưa thể đổi tên.', true);
       const oldName = state.batchName;
       const input = await openDialog({
