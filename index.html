@@ -12,8 +12,6 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Sổ Tính Tiền Đậu Phụ</title>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-  <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
   <style>
     :root {
@@ -527,49 +525,21 @@
     }
 
     /* ---------------- Danh sách đợt ---------------- */
-    /* ---------------- Bộ nhớ đệm trên máy (hiện ngay, cập nhật nền) ---------------- */
-    function loadCachedBatches() {
-      try {
-        const v = JSON.parse(localStorage.getItem('cache:batches') || 'null');
-        if (v && Array.isArray(v.batches)) { state.batches = v.batches; state.templateName = v.template || ''; }
-      } catch (_) {}
-    }
-    function saveCachedBatches() {
-      try { localStorage.setItem('cache:batches', JSON.stringify({ batches: state.batches, template: state.templateName })); } catch (_) {}
-    }
-    function getCachedRows(name) {
-      try {
-        const v = JSON.parse(localStorage.getItem('cache:batch:' + name) || 'null');
-        return Array.isArray(v) ? normalizeRows(v) : null;
-      } catch (_) { return null; }
-    }
-    function setCachedRows(name, rows) {
-      try { localStorage.setItem('cache:batch:' + name, JSON.stringify(rows)); } catch (_) {}
-    }
-    function clearCachedRows(name) {
-      try { localStorage.removeItem('cache:batch:' + name); } catch (_) {}
-    }
-
     let batchesToken = 0;
-    let lastBatchesFetch = 0;
     async function loadBatches() {
       const token = ++batchesToken;
-      const hasData = state.batches.length > 0;
-      if (!hasData) $('#homeSub').textContent = 'Đang tải danh sách…';
+      $('#homeSub').textContent = 'Đang tải danh sách…';
       $('#btnRefresh').disabled = true;
       try {
         const result = await callApi({ action: 'getBatches' });
         if (token !== batchesToken) return;
-        const next = result.batches || [];
-        const template = result.template || '';
-        lastBatchesFetch = Date.now();
-        if (JSON.stringify(next) !== JSON.stringify(state.batches) || template !== state.templateName || !hasData) {
-          state.batches = next; state.templateName = template;
-          saveCachedBatches(); renderBatchList();
-        }
+        state.batches = result.batches || [];
+        state.templateName = result.template || '';
+        renderBatchList();
       } catch (error) {
         if (token !== batchesToken) return;
-        if (!hasData) { renderBatchList(); $('#homeSub').textContent = 'Chưa tải được dữ liệu'; }
+        renderBatchList();
+        $('#homeSub').textContent = 'Chưa tải được dữ liệu';
         showToast(`Không tải được danh sách: ${error.message}`, true);
       } finally {
         if (token === batchesToken) $('#btnRefresh').disabled = false;
@@ -620,7 +590,6 @@
       try {
         const result = await callApi({ action: 'saveBatch', batchName: name, rows: [] });
         state.batches = result.batches || state.batches;
-        saveCachedBatches(); setCachedRows(name, []);
         await openBatch(name, true);
       } catch (error) {
         showToast(`Không tạo được đợt: ${error.message}`, true);
@@ -637,7 +606,7 @@
       try {
         const result = await callApi({ action: 'deleteBatch', batchName: name });
         state.batches = result.batches || state.batches.filter(item => item !== name);
-        clearDraft(name); clearCachedRows(name); saveCachedBatches();
+        clearDraft(name);
         renderBatchList();
         showToast('Đã xóa đợt.');
       } catch (error) { showToast(`Không xóa được đợt: ${error.message}`, true); }
@@ -689,33 +658,23 @@
         setStatus('Đã tạo · sẵn sàng nhập', 'ok');
         return;
       }
-      const cached = getCachedRows(name);
-      const scrollEnd = () => requestAnimationFrame(() => {
-        const wrapper = $('#tableWrap');
-        if (wrapper) wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
-      });
-      if (cached) {
-        state.rows = cached; state.loaded = true; renderRows(); scrollEnd();
-        setStatus('Đang cập nhật…', 'busy');
-      } else setStatus('Đang tải dữ liệu…', 'busy');
+      setStatus('Đang tải dữ liệu…', 'busy');
       try {
         const result = await callApi({ action: 'getBatchData', batchName: name });
-        const fresh = normalizeRows(result.rows);
-        setCachedRows(name, fresh);
         if (token !== state.loadToken || state.batchName !== name) return;
-        // Đã có bản trên máy: chỉ thay khi chưa chỉnh gì và dữ liệu thật sự khác.
-        const untouched = !state.dirty && !state.saving && !state.active;
-        if (!cached || (untouched && JSON.stringify(fresh) !== JSON.stringify(state.rows))) {
-          state.rows = fresh; renderRows();
-        }
+        state.rows = normalizeRows(result.rows);
         state.loaded = true;
-        if (untouched || !cached) setStatus('Đã đồng bộ ✓', 'ok');
-        if (!cached) scrollEnd();
+        renderRows();
+        setStatus('Đã đồng bộ ✓', 'ok');
+        requestAnimationFrame(() => {
+          const wrapper = $('#tableWrap');
+          if (wrapper) wrapper.scrollTo({ top: wrapper.scrollHeight, behavior: 'smooth' });
+        });
         await restoreDraft(name, token);
       } catch (error) {
         if (token !== state.loadToken) return;
-        if (cached) setStatus('Chưa cập nhật được · đang dùng bản trên máy', 'error');
-        else { state.loaded = false; setStatus('Lỗi tải · chạm để thử lại', 'error'); }
+        state.loaded = false;
+        setStatus('Lỗi tải · chạm để thử lại', 'error');
         showToast(`Không tải được dữ liệu đợt: ${error.message}`, true);
       }
     }
@@ -752,7 +711,6 @@
         clearDraft(oldName);
         state.batchName = name;
         state.batches = result.batches || state.batches.map(b => (b === oldName ? name : b));
-        setCachedRows(name, state.rows); clearCachedRows(oldName); saveCachedBatches();
         $('#detailTitle').textContent = name;
         setStatus('Đã đổi tên ✓', 'ok');
         showToast('Đã đổi tên đợt.');
@@ -1097,7 +1055,6 @@
           setStatus('Đang lưu lên Google Sheets…', 'busy');
           try {
             await callApi({ action: 'saveBatch', batchName, rows: rowsSnapshot });
-            setCachedRows(batchName, rowsSnapshot);
             if (requestRevision === state.revision && batchName === state.batchName) {
               state.dirty = false;
               clearDraft(batchName);
@@ -1146,8 +1103,7 @@
         setBusy();
       }
       showScreen('home');
-      renderBatchList();
-      if (Date.now() - lastBatchesFetch > 120000) loadBatches();
+      loadBatches();
     }
 
     $('#btnBack').addEventListener('click', () => { returnHome(); });
@@ -1158,10 +1114,9 @@
       const name = state.batchName;
       try {
         const result = await callApi({ action: 'getBatchData', batchName: name });
-        const fresh = normalizeRows(result.rows);
-        setCachedRows(name, fresh);
         if (name !== state.batchName || state.dirty || state.saving || state.active) return;
-        if (JSON.stringify(fresh) !== JSON.stringify(state.rows)) { state.rows = fresh; renderRows(); }
+        state.rows = normalizeRows(result.rows);
+        renderRows();
         setStatus('Đã đồng bộ ✓', 'ok');
       } catch (_) {}
     }
@@ -1174,7 +1129,7 @@
           closeKeyboard();
           if (state.dirty) saveBatchData();
         }
-      } else if (!state.detailOpen) { if (Date.now() - lastBatchesFetch > 120000) loadBatches(); }
+      } else if (!state.detailOpen) loadBatches();
       else if (state.loaded && !state.dirty && !state.saving && !state.active) refreshCurrentBatch();
     });
 
@@ -1294,7 +1249,6 @@
 
     buildKeyboard();
     createPwaAssets();
-    loadCachedBatches();
     renderBatchList();
     loadBatches();
   })();
